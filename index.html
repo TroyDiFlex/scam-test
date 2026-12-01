@@ -67,6 +67,8 @@ main.intro-screen{min-height:100vh;min-height:100svh;max-width:600px;width:100%;
 .scoring-table th,.scoring-table td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
 .scoring-table th{color:var(--muted);font-weight:450}.scoring-table tbody th,.scoring-table thead th[rowspan]{text-align:left}
 .scoring-table tbody td{font-size:14px}.scoring-table [data-tone="good"]{color:var(--good)}.scoring-table [data-tone="bad"]{color:var(--bad)}.scoring-table [data-tone="warn"]{color:var(--warn)}
+.stat[data-kind="neutral"][data-active="true"] strong{color:var(--muted)}
+.scoring-start{font-size:12px;color:var(--muted);margin:0 0 10px}
 </style>
 </head>
 <body><main id="app" class="intro-screen">
@@ -81,11 +83,11 @@ main.intro-screen{min-height:100vh;min-height:100svh;max-width:600px;width:100%;
 </section>
 <section class="card hidden" id="results" aria-label="Результаты">
 <p class="eyebrow" id="resultOrigin">Результат</p><h2 id="resultTitle" tabindex="-1">Набранные баллы</h2>
-<div class="result-overview"><div class="score" id="score"></div><div class="result-meter" id="resultMeter" role="meter" aria-label="Баллы относительно максимума" aria-valuemin="0" aria-valuemax="45" aria-valuenow="0"><span id="resultFill"></span></div><p class="muted" id="matchCount"></p></div>
+<div class="result-overview"><div class="score" id="score"></div><div class="result-meter" id="resultMeter" role="meter" aria-label="Баллы относительно максимума" aria-valuemin="0" aria-valuemax="69" aria-valuenow="0"><span id="resultFill"></span></div><p class="muted" id="matchCount"></p></div>
 <div class="verdict" aria-label="Комментарий к результату"><h3 id="verdictTitle"></h3><p id="verdictText"></p><p class="insight" id="verdictInsight"></p></div>
 <div class="stats" id="stats" aria-label="Что получилось и где были ошибки"></div>
 <div class="nav" id="resultActions"><button id="copyImage">Скопировать картинку с результатом</button><button id="downloadImage">Скачать картинку с результатом</button><button id="restart">Пройти заново</button></div><p id="copyStatus" class="small muted" role="status"></p>
-<div class="scoring"><h3>Как начисляются баллы</h3><table class="scoring-table" id="scoringTable"></table></div>
+<div class="scoring"><h3>Как начисляются баллы</h3><p class="scoring-start" id="startingPoints"></p><table class="scoring-table" id="scoringTable"></table></div>
 <h2>Разбор ответов</h2><div id="review"></div></section>
 
 <noscript>Для прохождения теста необходимо включить JavaScript в браузере.</noscript>
@@ -453,9 +455,12 @@ const $=id=>document.getElementById(id);let index=0,answers=Array(cases.length).
 function render(focus=false){const n=answers.filter(Boolean).length;$('counter').textContent=`Вопрос ${index+1} из ${cases.length}`;$('answered').textContent=`Отвечено: ${n}`;$('bar').style.width=`${n/cases.length*100}%`;$('progress').setAttribute('aria-valuenow',n);$('question').textContent=cases[index][0];$('options').replaceChildren();for(const [value,label] of Object.entries(labels)){const el=document.createElement('label');el.className='option';const input=document.createElement('input');input.type='radio';input.name='answer';input.value=value;input.checked=answers[index]===value;input.addEventListener('change',()=>{answers[index]=value;$('next').disabled=false;const count=answers.filter(Boolean).length;$('answered').textContent=`Отвечено: ${count}`;$('bar').style.width=`${count/cases.length*100}%`;$('progress').setAttribute('aria-valuenow',count)});const span=document.createElement('span');span.textContent=label;el.append(input,span);$('options').append(el)}$('back').disabled=index===0;$('next').disabled=!answers[index];$('next').textContent=index===cases.length-1?'Показать результат':'Далее';if(focus){$('question').focus({preventScroll:true});window.scrollTo(0,0)}}
 $('back').addEventListener('click',()=>{if(index>0){index--;render(true)}});$('next').addEventListener('click',()=>{if(!answers[index])return;if(index<cases.length-1){index++;render(true)}else if(answers.every(Boolean)){finish()}});
 const SCORE_RULES={A:{A:3,B:-3,C:1},B:{A:0,B:3,C:1},C:{A:2,B:-1,C:3}};
+const START_POINTS=-cases.reduce((sum,c)=>sum+Math.min(...Object.values(SCORE_RULES[c[1]])),0);
+const MAX_SCORE=START_POINTS+cases.reduce((sum,c)=>sum+Math.max(...Object.values(SCORE_RULES[c[1]])),0);
 const pointsFor=(answer,key)=>SCORE_RULES[key][answer];
 const pointsText=value=>value>0?'+'+value:String(value).replace('-','−');
 function renderScoringTable(){
+  $('startingPoints').textContent=`Старт: ${START_POINTS} балла`;
   const head=document.createElement('thead'),top=document.createElement('tr');
   const rowAxis=document.createElement('th');rowAxis.textContent='По разбору';rowAxis.setAttribute('rowspan','2');rowAxis.setAttribute('scope','col');
   const columnAxis=document.createElement('th');columnAxis.textContent='Твой ответ';columnAxis.setAttribute('colspan','3');columnAxis.setAttribute('scope','colgroup');top.append(rowAxis,columnAxis);
@@ -469,34 +474,71 @@ function renderScoringTable(){
   }
   $('scoringTable').replaceChildren(head,body);
 }
-function assess(points,match,miss,reject,check,overconfident,total,cautious=0,trusting=0){
+const RESULT_GROUPS=[
+  {id:'miss',key:'A',answer:'B',label:'Рискованные приняты за легальные',kind:'risk'},
+  {id:'reject',key:'B',answer:'A',label:'Легальные приняты за мошеннические',kind:'neutral'},
+  {id:'scamDoubt',key:'A',answer:'C',label:'Сомнения при признаках скама',kind:'caution'},
+  {id:'legitDoubt',key:'B',answer:'C',label:'Сомнения в легальном предложении',kind:'caution'},
+  {id:'cautious',key:'C',answer:'A',label:'Заподозрил скам при неоднозначных условиях',kind:'caution'},
+  {id:'trusting',key:'C',answer:'B',label:'Счёл предложение легальным при неоднозначных условиях',kind:'risk'}
+];
+function analyseAnswers(given){
+  const result={points:0,match:0,total:cases.length,choices:{A:0,B:0,C:0},counts:{},questions:{}};
+  for(const group of RESULT_GROUPS){result.counts[group.id]=0;result.questions[group.id]=[];}
+  cases.forEach((c,i)=>{
+    const answer=given[i];result.points+=pointsFor(answer,c[1]);result.choices[answer]++;
+    if(answer===c[1])result.match++;
+    else{const group=RESULT_GROUPS.find(g=>g.key===c[1]&&g.answer===answer);result.counts[group.id]++;result.questions[group.id].push(i+1);}
+  });
+  result.score=result.points+START_POINTS;
+  return result;
+}
+function assess(result){
+  const {points,match,total,choices,counts:c}=result;
   const fraction=Math.min(Math.max(0,points)/(total*3),match/total);
-  let title,description,insight='';
-  if(match===total)return {title:'А вы случайно не мошенник?',description:'Ни одной ошибки! Мошенникам придётся поискать кого-нибудь попроще.',insight:''};
-  if(miss===0&&reject>=2&&match/total<.55){title='Антискам-фильтр на максималках';description='Осторожности хватает с запасом. Осталось научить фильтр пропускать нормальные предложения.';}
-  else if(miss===0&&check>=2&&match/total<.55){title='Режим «лучше перестрахуюсь»';description='Твой фильтр любит оставлять вопрос открытым. Иногда подвох уже виден, а иногда предложение вполне обычное.';}
-  else if(fraction>=.8){title='Слишком хорошо, чтобы вас обмануть?';description='Радар работает отлично. Если у схемы есть подвох, у неё с тобой проблемы.';}
-  else if(fraction>=.55){title='Радар работает';description='Большинство ситуаций ты оценил верно. До встроенного детектора подвоха осталось несколько настроек.';}
-  else if(fraction>=.25){title='Есть куда расти';description='Радар уже на месте. Осталось настроить, на что пищать, а что спокойно пропускать.';}
-  else{title='Радару нужна настройка';description='Этот раунд оказался непростым. Хорошо, что здесь можно потерять только баллы.';}
-  const notes=[];
-  if(miss===0&&reject>=2)notes.push('Твой внутренний антискам-фильтр работает даже слишком активно: рискованные предложения не показались легальными, зато под подозрение попали и обычные предложения.');
-  else if(miss>=2&&reject>=2)notes.push('Фильтр иногда работает наоборот: часть рискованных предложений прошла проверку, а часть легальных оказалась под подозрением.');
-  else if(miss>=2)notes.push('Несколько рискованных предложений показались легальными. Убедительная история иногда получает у твоего фильтра слишком большой кредит доверия.');
-  else if(reject>=2)notes.push('Несколько легальных предложений попали под подозрение. Осторожность полезна, но фильтр иногда захватывает лишнее.');
-  else if(miss===1)notes.push('Одно рискованное предложение показалось легальным. В разборе видно, на какой детали сработала ловушка.');
-  else if(reject===1)notes.push('Одно легальное предложение показалось мошенничеством. Фильтр сработал с запасом.');
-  if(trusting>0)notes.push('В неоднозначных ситуациях ты иногда склонялся к доверию. Риск ещё оставался, поэтому за такие ответы начислен небольшой штраф.');
-  else if(cautious>0)notes.push('В неоднозначных ситуациях ты предпочёл заподозрить скам. За осторожность начислена часть баллов, хотя точным ответом было «оба варианта правдоподобны».');
-  else if(overconfident>0)notes.push('В отдельных вопросах ты выбрал «мошенничество» или «легальное», а в разборе верен ответ «оба варианта правдоподобны». Номера этих вопросов указаны ниже.');
-  if(check>0&&notes.length<2)notes.push('Иногда ты выбирал «оба варианта правдоподобны» там, где признаки позволяли сделать более определённый вывод.');
-  insight=notes.slice(0,2).join(' ');
-  return {title,description,insight};
+  const active=RESULT_GROUPS.filter(g=>c[g.id]>0).map(g=>g.id);
+  if(match===total)return {title:'А вы случайно не мошенник?',description:'Ни одной ошибки! Мошенникам придётся поискать кого-нибудь попроще.',insight:'',covered:[],style:'perfect'};
+  let title,description,style;
+  if(choices.A===total){style='always-scam';title='Антискам-фильтр на максималках';description='Ни одно предложение не прошло фейсконтроль. Даже те, которые пришли по делу.';}
+  else if(choices.B===total){style='always-legit';title='Кредит доверия без лимита';description='Все предложения получили зелёный свет. У некоторых такого шанса быть не должно.';}
+  else if(choices.C===total){style='always-both';title='Всё сложно. Вообще всё';description='На каждую ситуацию нашлось своё «смотря как посмотреть». Радар осторожный, но с решением не спешит.';}
+  else if(match===total-1){style='near-perfect';title='Почти не к чему придраться';description='Одна ситуация ускользнула от радара. Остальные прошли проверку как надо.';}
+  else if(fraction>=.8){style='strong';title='Слишком хорошо, чтобы вас обмануть?';description='Очень сильный результат. Фильтр хорошо различает подвох, обычные предложения и спорные случаи.';}
+  else{
+    const largest=Math.max(...active.map(id=>c[id]));
+    const leaders=active.filter(id=>c[id]===largest);
+    if(leaders.length===1){
+      style=leaders[0];
+      const text={
+        miss:['Кредит доверия стоит пересмотреть','Убедительная история иногда проходит у твоего фильтра без достаточной проверки.'],
+        reject:['Антискам-фильтр на максималках','Некоторым нормальным предложениям приходится доказывать, что они вообще имеют право существовать.'],
+        scamDoubt:['Подвох уже машет флагом','А фильтр всё ещё отвечает: «Возможно, просто ветер».'],
+        legitDoubt:['Даже обычное проходит допрос','Осторожность на посту. Иногда настолько усердно, что задерживает обычные предложения.'],
+        cautious:['Сомнительно? Записываем в подозрительные','В спорных случаях твой фильтр предпочитает перестраховаться. За осторожность здесь есть частичная награда.'],
+        trusting:['Доверие авансом','В спорных случаях предложение иногда получает одобрение раньше, чем появляется достаточно оснований.']
+      }[style];[title,description]=text;
+    }else if(leaders.includes('miss')&&leaders.includes('reject')){style='opposite-errors';title='Фильтр иногда работает наоборот';description='Подозрительное проходит, обычное задерживается. Похоже, у пары переключателей перепутаны подписи.';}
+    else if(leaders.includes('scamDoubt')&&leaders.includes('legitDoubt')){style='both-doubts';title='Режим «лучше перестрахуюсь»';description='Фильтр часто оставляет решение на потом, даже когда признаки уже помогают определиться.';}
+    else if(leaders.includes('cautious')&&leaders.includes('trusting')){style='both-ambiguous';title='Спорный случай - решительный ответ';description='В неоднозначных ситуациях решения нашлись в обе стороны. А можно было честно оставить вопрос открытым.';}
+    else{style='mixed';title='Радар ищет свои настройки';description='Разные ситуации включают у твоего фильтра разные режимы. Посмотрим, где каждый из них сработал лишний раз.';}
+  }
+  const notes=[],covered=[];
+  function add(ids,text){notes.push(text);covered.push(...ids);}
+  if(c.miss&&c.reject)add(['miss','reject'],'Есть ошибки в обе стороны: доверие рискованным предложениям и подозрение к легальным. Фильтр иногда меняет таблички местами.');
+  else if(c.miss)add(['miss'],c.miss===1?'Одно рискованное предложение показалось легальным. За такой пропуск начислен сильный штраф.':'Несколько рискованных предложений показались легальными. За такое доверие начислены сильные штрафы.');
+  else if(c.reject)add(['reject'],c.reject===1?'Рискованные предложения не названы легальными, зато одно обычное попало под подозрение. Ложная тревога осталась без баллов.':'Рискованные предложения не названы легальными, зато несколько обычных попали под подозрение. Ложные тревоги остались без баллов.');
+  if(c.scamDoubt&&c.legitDoubt)add(['scamDoubt','legitDoubt'],'«Оба варианта» выбраны и при признаках скама, и в легальных предложениях. За осторожность получена часть баллов, но точного распознавания в этих вопросах не было.');
+  else if(c.scamDoubt)add(['scamDoubt'],'При признаках скама ты оставлял вопрос открытым. Полного доверия к схеме не было, но подвох можно было распознать точнее.');
+  else if(c.legitDoubt)add(['legitDoubt'],'В легальных предложениях ты предпочитал сомневаться. Осторожность принесла часть баллов, хотя здесь можно было определиться точнее.');
+  if(c.cautious&&c.trusting)add(['cautious','trusting'],'В неоднозначных случаях были и подозрения, и доверие: первые принесли частичную награду, второе - небольшой штраф.');
+  else if(c.cautious)add(['cautious'],'В неоднозначных случаях ты заподозрил скам. Это осторожный выбор с частичной наградой, но точным ответом было «оба варианта правдоподобны».');
+  else if(c.trusting)add(['trusting'],'В неоднозначных случаях ты склонился к доверию. Риск оставался, поэтому за такие ответы начислен небольшой штраф.');
+  return {title,description,insight:notes.join(' '),covered,style};
 }
 
-function scoreTone(points,max,match,total){const f=Math.min(Math.max(0,points)/max,match/total);if(f<.25)return ['#fb7185','rgba(251,113,133,.10)'];if(f<.55)return ['#fbbf24','rgba(251,191,36,.09)'];if(f<.8)return ['#a3e635','rgba(163,230,53,.08)'];return ['#86d9ae','rgba(134,217,174,.10)'];}
+function scoreTone(points,max,match,total){const f=Math.min(Math.max(0,points-START_POINTS)/(max-START_POINTS),match/total);if(f<.25)return ['#fb7185','rgba(251,113,133,.10)'];if(f<.55)return ['#fbbf24','rgba(251,191,36,.09)'];if(f<.8)return ['#a3e635','rgba(163,230,53,.08)'];return ['#86d9ae','rgba(134,217,174,.10)'];}
 function renderScore(points,max,match){
-  const min=cases.reduce((sum,c)=>sum+Math.min(...Object.values(SCORE_RULES[c[1]])),0);
+  const min=START_POINTS+cases.reduce((sum,c)=>sum+Math.min(...Object.values(SCORE_RULES[c[1]])),0);
   const [color,tint]=scoreTone(points,max,match,cases.length);$('results').style.setProperty('--result-color',color);$('results').style.setProperty('--result-tint',tint);
   const value=document.createElement('span');value.textContent=String(points).replace('-','−');
   const maximum=document.createElement('span');maximum.className='score-max';maximum.textContent=`/ ${max}`;$('score').replaceChildren(value,maximum);
@@ -505,28 +547,14 @@ function renderScore(points,max,match){
 }
 
 function finish({save=true,origin='Результат'}={}){
-  let match=0,miss=0,reject=0,check=0,overconfident=0;
-  cases.forEach((c,i)=>{
-    if(answers[i]===c[1])match++;
-    if(c[1]==='A'&&answers[i]==='B')miss++;
-    if(c[1]==='B'&&answers[i]==='A')reject++;
-    if(answers[i]==='C'&&c[1]!=='C')check++;
-    if(c[1]==='C'&&answers[i]!=='C')overconfident++;
-  });
-  const points=cases.reduce((total,c,i)=>total+pointsFor(answers[i],c[1]),0);
-  renderScore(points,cases.length*3,match);
-  $('matchCount').textContent=`Точных ответов: ${match} из ${cases.length}.`;
-  const verdict=assess(points,match,miss,reject,check,overconfident,cases.length,cases.filter((c,i)=>c[1]==='C'&&answers[i]==='A').length,cases.filter((c,i)=>c[1]==='C'&&answers[i]==='B').length);
+  const result=analyseAnswers(answers),{match,total}=result;
+  renderScore(result.score,MAX_SCORE,match);
+  $('matchCount').textContent=`Точных ответов: ${match} из ${total}.`;
+  const verdict=assess(result);
   $('verdictTitle').textContent=verdict.title;$('verdictText').textContent=verdict.description;$('verdictInsight').textContent=verdict.insight;
   $('stats').replaceChildren();
-  const groups=[
-    ['Рискованные приняты за легальные','risk',(answer,key)=>key==='A'&&answer==='B'],
-    ['Легальные приняты за мошеннические','caution',(answer,key)=>key==='B'&&answer==='A'],
-    ['Неопределённость при явных признаках','caution',(answer,key)=>answer==='C'&&key!=='C'],
-    ['Один вариант вместо «оба правдоподобны»','caution',(answer,key)=>key==='C'&&answer!=='C']
-  ];
-  for(const [label,kind,predicate] of groups){
-    const questions=cases.flatMap((c,i)=>predicate(answers[i],c[1])?[i+1]:[]);
+  for(const group of RESULT_GROUPS){
+    const {label,kind}=group,questions=result.questions[group.id];
     const box=document.createElement('div');box.className='stat';box.dataset.kind=kind;box.dataset.active=String(questions.length>0);
     const num=document.createElement('strong');num.textContent=questions.length;
     const text=document.createElement('span');text.textContent=label;box.append(num,text);
