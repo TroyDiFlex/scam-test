@@ -18,9 +18,9 @@ function boot({record,hash='',blocked=false,clipboardFail=false}={}){
 }
 (async()=>{
  let app=boot();assert(!app.elements.get('welcome').classList.contains('hidden'));assert(app.elements.get('quiz').classList.contains('hidden'));await app.click('start');assert(app.elements.get('welcome').classList.contains('hidden'));assert(!app.elements.get('quiz').classList.contains('hidden'));assert.equal(app.text('counter'),'Вопрос 1 из 15');assert(app.elements.get('savedPanel').classList.contains('hidden'));
- app.run('answers=cases.map(c=>c[1]);finish()');assert.equal(app.text('score'),'69/ 69');
+ app.run('answers=cases.map(c=>c[1]);finish()');assert.equal(app.text('score'),'30/ 30');
  const record=JSON.parse(app.storage.get('scam-test:last-result:v9'));assert.equal(record.answers.length,15);
- app=boot({record});assert(!app.elements.get('savedPanel').classList.contains('hidden'));await app.click('previous');assert.equal(app.text('score'),'69/ 69');assert.match(app.text('resultOrigin'),/Прошлое/);assert.equal(JSON.parse(app.storage.get('scam-test:last-result:v9')).completedAt,record.completedAt);
+ app=boot({record});assert(!app.elements.get('savedPanel').classList.contains('hidden'));await app.click('previous');assert.equal(app.text('score'),'30/ 30');assert.match(app.text('resultOrigin'),/Прошлое/);assert.equal(JSON.parse(app.storage.get('scam-test:last-result:v9')).completedAt,record.completedAt);
  await app.click('shareResults');const link=app.writes[0];assert.match(link,/#result=v9-[ABC]{15}$/);assert.match(app.text('copyStatus'),/скопирована в буфер обмена/);assert.equal(app.elements.get('shareResults').disabled,false);
  const shared=boot({record,hash:new URL(link).hash});assert.equal(shared.text('resultOrigin'),'Чужой результат теста');assert.equal(shared.storage.get('scam-test:last-result:v9'),JSON.stringify(record));await shared.click('restart');assert.equal(shared.run('location.hash'),'');assert(shared.elements.get('savedPanel').classList.contains('hidden'));assert(shared.elements.get('welcome').classList.contains('hidden'));assert.equal(shared.text('counter'),'Вопрос 1 из 15');
  const invalid=boot({hash:'#result=v9-'+encodeURIComponent('<script>alert(1)</script>')});assert.match(invalid.text('storageStatus'),/повреждена/);assert.equal(invalid.text('counter'),'Вопрос 1 из 15');
@@ -28,30 +28,34 @@ function boot({record,hash='',blocked=false,clipboardFail=false}={}){
  const corrupt=boot({record:{version:9,answers:['X'],completedAt:'wrong'}});assert(corrupt.elements.get('savedPanel').classList.contains('hidden'));
  const currentKey=app.run('cases.map(c=>c[1]).join(" ")');assert.equal(currentKey,'C B C B A A B A A A B A C A B');
  const oldAnswers='CBCBACBAACBACAB';
- const legacy=boot({hash:'#result=v8-'+oldAnswers});assert.equal(legacy.text('score'),'65/ 69');assert.equal(legacy.text('resultOrigin'),'Чужой результат теста');
+ const legacy=boot({hash:'#result=v8-'+oldAnswers});assert.equal(legacy.text('score'),'24/ 30');assert.equal(legacy.text('resultOrigin'),'Чужой результат теста');
  const oldRecord={version:8,answers:oldAnswers.split(''),completedAt:'2026-12-01T12:00:00.000Z'};
- const restored=boot({record:oldRecord});assert.equal(restored.text('storageStatus'),'');await restored.click('previous');assert.equal(restored.text('score'),'65/ 69');assert(!restored.text('resultOrigin').includes('ключ'));assert(!restored.text('review').includes('ключ v'));assert.equal(restored.run('cases[0][1]'),'C');assert.deepEqual(Array.from(restored.run('answers')),oldRecord.answers);assert.equal(JSON.parse(restored.storage.get('scam-test:last-result:v8')).completedAt,oldRecord.completedAt);
+ const restored=boot({record:oldRecord});assert.equal(restored.text('storageStatus'),'');await restored.click('previous');assert.equal(restored.text('score'),'24/ 30');assert(!restored.text('resultOrigin').includes('ключ'));assert(!restored.text('review').includes('ключ v'));assert.equal(restored.run('cases[0][1]'),'C');assert.deepEqual(Array.from(restored.run('answers')),oldRecord.answers);assert.equal(JSON.parse(restored.storage.get('scam-test:last-result:v8')).completedAt,oldRecord.completedAt);
+ const migrated=boot({record:{version:9,answers:oldAnswers.split(''),completedAt:oldRecord.completedAt,score:65}});await migrated.click('previous');assert.equal(migrated.text('score'),'24/ 30');assert.deepEqual(Array.from(migrated.run('answers')),oldRecord.answers);assert.equal(JSON.parse(migrated.storage.get('scam-test:last-result:v9')).completedAt,oldRecord.completedAt);
+ const sharedV9=boot({hash:'#result=v9-'+oldAnswers});assert.equal(sharedV9.text('score'),'24/ 30');
+ const exactZero=boot();exactZero.run("answers=cases.map(c=>c[1]==='A'?'C':'A');for(let i=0;i<5;i++)answers[i]=cases[i][1];finish({save:false})");assert.equal(exactZero.text('score'),'0/ 30');assert.equal(exactZero.elements.get('resultMeter').attrs['aria-valuenow'],0);assert.equal(exactZero.elements.get('resultMeter').attrs['aria-valuemax'],30);
  assert.equal(require('node:crypto').createHash('sha256').update(script.match(/const cases = ([\s\S]*?)const labels=/)[1].replace(/\r/g,'')).digest('hex'),'daf2e85e5afa65782cf7cb73aefad2017085a64652f6ac12484437da24e47028');
  assert(!/<script[^>]+src=|<link[^>]+href=/i.test(html));assert(!/\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/.test(script));
- const expectedRules={A:{A:3,B:-3,C:1},B:{A:0,B:3,C:1},C:{A:2,B:-1,C:3}};
+ const expectedRules={A:{A:2,B:-2,C:-1},B:{A:-1,B:2,C:-1},C:{A:-1,B:-1,C:2}};
  for(const [key,choices] of Object.entries(expectedRules))for(const [answer,n] of Object.entries(choices))assert.equal(app.run(`pointsFor('${answer}','${key}')`),n);
- const table=app.elements.get('scoringTable').children[1];assert.deepEqual(table.children.map(row=>row.children.slice(1).map(td=>td.textContent)),[['+3','−3','+1'],['0','+3','+1'],['+2','−1','+3']]);
- for(const [answer,expected] of [['A',27],['B',-9],['C',21]]){
-   const fixed=boot();fixed.run(`answers=cases.map(()=>'${answer}');finish({save:false})`);assert.equal(fixed.text('score'),String(expected+24)+'/ 69');assert(!fixed.text('verdictTitle').includes('Слишком хорошо'));assert(!fixed.text('verdictText').includes('Большинство ситуаций ты оценил верно'));
+ for(const [answer,expected] of [['A',0],['B',-5],['C',0]])assert.equal(app.run(`['A','B','C'].reduce((sum,key)=>sum+5*pointsFor('${answer}',key),0)`),expected);
+ const table=app.elements.get('scoringTable').children[1];assert.deepEqual(table.children.map(row=>row.children.slice(1).map(td=>td.textContent)),[['+2','−2','−1'],['−1','+2','−1'],['−1','−1','+2']]);
+ for(const [answer,expected] of [['A',6],['B',-7],['C',-6]]){
+   const fixed=boot();fixed.run(`answers=cases.map(()=>'${answer}');finish({save:false})`);assert.equal(fixed.text('score'),String(expected).replace('-','−')+'/ 30');assert(!fixed.text('verdictTitle').includes('Слишком хорошо'));assert(!fixed.text('verdictText').includes('Большинство ситуаций ты оценил верно'));
  }
- const lowest=boot();lowest.run("answers=cases.map(c=>c[1]==='B'?'A':'B');finish({save:false})");assert.equal(lowest.text('score'),'0/ 69');assert.equal(lowest.elements.get('resultMeter').attrs['aria-valuemin'],0);assert.equal(lowest.elements.get('resultMeter').attrs['aria-valuenow'],0);assert.equal(lowest.elements.get('resultFill').style.width,'0%');
- const zero=boot();zero.run("answers=cases.map(c=>c[1]==='A'?'B':c[1]==='B'?'B':'A');finish({save:false})");assert.equal(zero.text('score'),'24/ 69');
- const worst=boot();worst.run("answers=cases.map(c=>c[1]==='A'?'B':'A');finish()");assert.equal(worst.text('score'),'9/ 69');
+ const lowest=boot();lowest.run("answers=cases.map(c=>c[1]==='B'?'A':'B');finish({save:false})");assert.equal(lowest.text('score'),'−22/ 30');assert.equal(lowest.elements.get('resultMeter').attrs['aria-valuemin'],-22);assert.equal(lowest.elements.get('resultMeter').attrs['aria-valuenow'],-22);assert.equal(lowest.elements.get('resultFill').style.width,'0%');
+ const zero=boot();zero.run("answers=cases.map(c=>c[1]==='A'?'B':c[1]==='B'?'B':'A');finish({save:false})");assert.equal(zero.text('score'),'−7/ 30');
+ const worst=boot();worst.run("answers=cases.map(c=>c[1]==='A'?'B':'A');finish()");assert.equal(worst.text('score'),'−22/ 30');
  assert.equal(app.run('assess(analyseAnswers(cases.map(c=>c[1]))).title'),'А вы случайно не мошенник?');
- const firstReview=app.elements.get('review').children[0];assert.equal(firstReview.children.length,4);assert.equal(firstReview.children[2].children.length,1);assert.equal(firstReview.children[0].children[1].textContent,'✓ Верно · +3');assert.equal(firstReview.children[2].children[0].dataset.tone,'good');assert.equal(firstReview.children[3].tag,'details');assert.equal(firstReview.children[3].children[2].tag,'details');assert(!firstReview.children[3].open);assert(!firstReview.children[3].children[2].open);
- const mixed=boot();mixed.run("answers=cases.map(c=>c[1]);for(const i of [0,1,2,3,12])answers[i]='A';finish({save:false})");assert.equal(mixed.text('score'),'60/ 69');
+ const firstReview=app.elements.get('review').children[0];assert.equal(firstReview.children.length,4);assert.equal(firstReview.children[2].children.length,1);assert.equal(firstReview.children[0].children[1].textContent,'✓ Верно · +2');assert.equal(firstReview.children[2].children[0].dataset.tone,'good');assert.equal(firstReview.children[3].tag,'details');assert.equal(firstReview.children[3].children[2].tag,'details');assert(!firstReview.children[3].open);assert(!firstReview.children[3].children[2].open);
+ const mixed=boot();mixed.run("answers=cases.map(c=>c[1]);for(const i of [0,1,2,3,12])answers[i]='A';finish({save:false})");assert.equal(mixed.text('score'),'15/ 30');
  const cards=mixed.elements.get('stats').children;assert.deepEqual(cards.map(x=>x.children[0].textContent),['0','2','0','0','3','0']);assert.equal(cards[0].dataset.active,'false');assert.equal(cards[1].dataset.active,'true');assert.match(cards[4].children[1].textContent,/Заподозрил скам/);assert.deepEqual(cards[4].children[2].children.map(x=>x.href),['#review-1','#review-3','#review-13']);
- const mixedReview=mixed.elements.get('review').children;assert.equal(mixedReview[0].id,'review-1');assert.equal(mixedReview[0].children[2].children.length,2);assert.equal(mixedReview[0].children[2].children[0].dataset.tone,'warn');assert.equal(mixedReview[0].children[2].children[1].dataset.tone,'good');assert.equal(mixedReview[4].children[2].children.length,1);
- let displayedSum=0;for(const row of mixedReview){const badge=row.children[0].children[1].textContent;displayedSum+=Number(badge.match(/([+−-]?\d+)$/)[1].replace('−','-'));}assert.equal(displayedSum,36);assert.equal(displayedSum+mixed.run('START_POINTS'),60);assert.equal(mixed.text('startingPoints'),'Старт: 24 балла');
- const risky=boot();risky.run("answers=cases.map(c=>c[1]);answers[4]='B';answers[0]='B';finish({save:false})");assert.match(risky.elements.get('review').children[4].children[0].children[1].textContent,/Штраф · −3/);assert.match(risky.elements.get('review').children[0].children[0].children[1].textContent,/Штраф · −1/);
- const cautious=boot();cautious.run("answers=cases.map(c=>c[1]);answers[1]='A';finish({save:false})");assert.match(cautious.elements.get('review').children[1].children[0].children[1].textContent,/Без баллов · 0/);
- const uncertain=legacy.elements.get('review').children[5];assert.equal(uncertain.children[2].children[0].dataset.tone,'warn');
- const personal=boot();personal.run("answers=cases.map(c=>c[1]);for(const i of [0,2])answers[i]='B';for(const i of [6,12,14])answers[i]='A';finish({save:false})");assert.equal(personal.text('score'),'54/ 69');assert.equal(personal.text('verdictTitle'),'Явный скам не прошёл');assert.equal(personal.text('verdictInsight'),'');assert(!personal.text('verdictText').includes('Радар'));
+ const mixedReview=mixed.elements.get('review').children;assert.equal(mixedReview[0].id,'review-1');assert.equal(mixedReview[0].children[2].children.length,2);assert.equal(mixedReview[0].children[2].children[0].dataset.tone,'bad');assert.equal(mixedReview[0].children[2].children[1].dataset.tone,'good');assert.equal(mixedReview[4].children[2].children.length,1);
+ let displayedSum=0;for(const row of mixedReview){const badge=row.children[0].children[1].textContent;displayedSum+=Number(badge.match(/([+−-]?\d+)$/)[1].replace('−','-'));}assert.equal(displayedSum,15);assert.equal(displayedSum+mixed.run('START_POINTS'),15);assert.equal(mixed.text('startingPoints'),'Старт: 0 баллов. Отрицательный результат допустим.');
+ const risky=boot();risky.run("answers=cases.map(c=>c[1]);answers[4]='B';answers[0]='B';finish({save:false})");assert.match(risky.elements.get('review').children[4].children[0].children[1].textContent,/Штраф · −2/);assert.match(risky.elements.get('review').children[0].children[0].children[1].textContent,/Штраф · −1/);
+ const cautious=boot();cautious.run("answers=cases.map(c=>c[1]);answers[1]='A';finish({save:false})");assert.match(cautious.elements.get('review').children[1].children[0].children[1].textContent,/Штраф · −1/);
+ const uncertain=legacy.elements.get('review').children[5];assert.equal(uncertain.children[2].children[0].dataset.tone,'bad');
+ const personal=boot();personal.run("answers=cases.map(c=>c[1]);for(const i of [0,2])answers[i]='B';for(const i of [6,12,14])answers[i]='A';finish({save:false})");assert.equal(personal.text('score'),'15/ 30');assert.equal(personal.text('verdictTitle'),'Есть что перепроверить');assert.equal(personal.text('verdictInsight'),'');assert(!personal.text('verdictText').includes('Радар'));
  const commentAudit=app.run(`(()=>{
    const positions={A:[],B:[],C:[]};cases.forEach((c,i)=>positions[c[1]].push(i));
    const patterns=new Set(),styles=new Set();let checked=0,maxLength=0;
@@ -67,7 +71,7 @@ function boot({record,hash='',blocked=false,clipboardFail=false}={}){
      check(JSON.stringify(profile.counts)===JSON.stringify(expected),'Profile categories disagree');
      const correct=cases.length-m-r-sd-ld-ca-tr;
      check(profile.match===correct,'Exact answer count disagrees');
-     check(profile.points===correct*3-m*3+sd+ld+ca*2-tr,'Score disagrees with independent ledger');check(profile.score===profile.points+24,'Start offset disagrees');check(profile.score>=0&&profile.score<=69,'Display score out of range');
+     check(profile.points===correct*2-m*2-r-sd-ld-ca-tr,'Score disagrees with independent ledger');check(profile.score===profile.points,'Start offset disagrees');check(profile.score>=-22&&profile.score<=30,'Display score out of range');
      const comment=assess(profile),active=Object.keys(expected).filter(id=>expected[id]>0).sort();
      check(JSON.stringify([...comment.considered].sort())===JSON.stringify(active),'A behavior was not considered');
      const text=comment.title+' '+comment.description+' '+comment.insight;
@@ -80,7 +84,7 @@ function boot({record,hash='',blocked=false,clipboardFail=false}={}){
    }
    return {checked,patterns:patterns.size,styles:[...styles],maxLength};
  })()`);
- assert.equal(commentAudit.checked,7560);assert.equal(commentAudit.patterns,64);assert(commentAudit.styles.includes('perfect'));assert(commentAudit.styles.includes('opposite-errors'));assert(commentAudit.styles.includes('both-ambiguous'));
+ assert.equal(commentAudit.checked,7560);assert.equal(commentAudit.patterns,64);assert(commentAudit.styles.includes('perfect'));assert(commentAudit.styles.includes('opposite-errors'));assert(commentAudit.styles.includes('needs-work'));assert(commentAudit.styles.includes('strong'));
  console.log('PASS: '+commentAudit.checked+' count profiles, '+commentAudit.patterns+' behavior combinations, '+commentAudit.styles.length+' comment styles; max '+commentAudit.maxLength+' characters.');
  assert(!html.includes('Подробнее о результате'));assert(!html.includes('Уверенный ответ при нехватке данных'));assert(!html.includes('class="privacy-note"'));assert(!html.includes('ключ v'));assert(!html.includes('приватном режиме'));
  assert(!html.includes('id="copyImage"'));assert(!html.includes('id="downloadImage"'));assert(!html.includes('id="copy"'));

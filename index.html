@@ -95,7 +95,7 @@ main.intro-screen{min-height:100vh;min-height:100svh;max-width:600px;width:100%;
 <section class="hidden" id="results" aria-label="Результаты">
 <div class="card result-summary" id="resultSummary">
 <p class="eyebrow" id="resultOrigin">Результат</p><h2 id="resultTitle" tabindex="-1">Скам или нет?</h2>
-<div class="result-overview"><div class="score" id="score"></div><div class="result-meter" id="resultMeter" role="meter" aria-label="Баллы относительно максимума" aria-valuemin="0" aria-valuemax="69" aria-valuenow="0"><span id="resultFill"></span></div><p class="muted" id="matchCount"></p></div>
+<div class="result-overview"><div class="score" id="score"></div><div class="result-meter" id="resultMeter" role="meter" aria-label="Баллы от минимума до максимума" aria-valuemin="-22" aria-valuemax="30" aria-valuenow="0"><span id="resultFill"></span></div><p class="muted" id="matchCount"></p></div>
 <div class="verdict" aria-label="Комментарий к результату"><h3 id="verdictTitle"></h3><p id="verdictText"></p><p class="insight" id="verdictInsight"></p><p class="risk-warning" id="riskWarning"></p></div>
 <div class="result-actions"><button id="shareResults" class="primary share-button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M5 12v8h14v-8"/></svg><span>Поделиться результатом</span></button><p id="copyStatus" class="small muted" role="status"></p><div class="result-secondary"><a href="#reviewHeading">Разбор ответов ↓</a><button id="restart">Пройти ещё раз</button></div></div>
 </div>
@@ -467,13 +467,13 @@ const labels={A:'Скорее всего, мошенничество',B:'Ско�
 const $=id=>document.getElementById(id);let index=0,answers=Array(cases.length).fill(null);
 function render(focus=false){const n=answers.filter(Boolean).length;$('counter').textContent=`Вопрос ${index+1} из ${cases.length}`;$('answered').textContent=`Отвечено: ${n}`;$('bar').style.width=`${n/cases.length*100}%`;$('progress').setAttribute('aria-valuenow',n);$('question').textContent=cases[index][0];$('options').replaceChildren();for(const [value,label] of Object.entries(labels)){const el=document.createElement('label');el.className='option';const input=document.createElement('input');input.type='radio';input.name='answer';input.value=value;input.checked=answers[index]===value;input.addEventListener('change',()=>{answers[index]=value;$('next').disabled=false;const count=answers.filter(Boolean).length;$('answered').textContent=`Отвечено: ${count}`;$('bar').style.width=`${count/cases.length*100}%`;$('progress').setAttribute('aria-valuenow',count)});const span=document.createElement('span');span.textContent=label;el.append(input,span);$('options').append(el)}$('back').disabled=index===0;$('next').disabled=!answers[index];$('next').textContent=index===cases.length-1?'Показать результат':'Далее';if(focus){$('question').focus({preventScroll:true});window.scrollTo(0,0)}}
 $('back').addEventListener('click',()=>{if(index>0){index--;render(true)}});$('next').addEventListener('click',()=>{if(!answers[index])return;if(index<cases.length-1){index++;render(true)}else if(answers.every(Boolean)){finish()}});
-const SCORE_RULES={A:{A:3,B:-3,C:1},B:{A:0,B:3,C:1},C:{A:2,B:-1,C:3}};
-const START_POINTS=-cases.reduce((sum,c)=>sum+Math.min(...Object.values(SCORE_RULES[c[1]])),0);
+const SCORE_RULES={A:{A:2,B:-2,C:-1},B:{A:-1,B:2,C:-1},C:{A:-1,B:-1,C:2}};
+const START_POINTS=0;
 const MAX_SCORE=START_POINTS+cases.reduce((sum,c)=>sum+Math.max(...Object.values(SCORE_RULES[c[1]])),0);
 const pointsFor=(answer,key)=>SCORE_RULES[key][answer];
 const pointsText=value=>value>0?'+'+value:String(value).replace('-','−');
 function renderScoringTable(){
-  $('startingPoints').textContent=`Старт: ${START_POINTS} балла`;
+  $('startingPoints').textContent=`Старт: ${START_POINTS} баллов. Отрицательный результат допустим.`;
   const head=document.createElement('thead'),top=document.createElement('tr');
   const rowAxis=document.createElement('th');rowAxis.textContent='По разбору';rowAxis.setAttribute('rowspan','2');rowAxis.setAttribute('scope','col');
   const columnAxis=document.createElement('th');columnAxis.textContent='Твой ответ';columnAxis.setAttribute('colspan','3');columnAxis.setAttribute('scope','colgroup');top.append(rowAxis,columnAxis);
@@ -558,7 +558,7 @@ const VERDICT_COPY={
 };
 function assess(result){
   const {points,match,total,choices,counts:c}=result;
-  const accuracy=match/total,credit=Math.max(0,points)/(total*3);
+  const accuracy=match/total,credit=Math.max(0,points)/MAX_SCORE;
   const active=RESULT_GROUPS.filter(g=>c[g.id]>0).map(g=>g.id);
   const warning=c.miss>0?'Ты принял скам за легальное предложение. В реальной сделке так можно потерять деньги.':'';
   function verdict(style,focus=[]){const [title,description]=VERDICT_COPY[style];return {title,description,warning,insight:'',considered:active,focus,style};}
