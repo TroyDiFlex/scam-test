@@ -516,7 +516,7 @@ let savedResult=null;
 const validAnswers=value=>Array.isArray(value)&&value.length===cases.length&&value.every(x=>Object.hasOwn(labels,x));
 function loadSaved(){
   try{const raw=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('scam-test:last-result:v8');if(!raw)return;const value=JSON.parse(raw);
-    if([8,TEST_VERSION].includes(value.version)&&validAnswers(value.answers)&&typeof value.completedAt==='string'&&Number.isFinite(Date.parse(value.completedAt))){savedResult=value;updateSavedPanel();if(value.version!==TEST_VERSION)$('storageStatus').textContent='Оценка теста обновлена. Прошлый результат будет пересчитан по сохранённым ответам, без повторного прохождения.';}
+    if([8,TEST_VERSION].includes(value.version)&&validAnswers(value.answers)&&typeof value.completedAt==='string'&&Number.isFinite(Date.parse(value.completedAt))){savedResult=value;updateSavedPanel();}
   }catch{$('storageStatus').textContent='Браузер не разрешил прочитать сохранённый результат. Тест можно пройти без сохранения.';}
 }
 function updateSavedPanel(){
@@ -531,7 +531,7 @@ function completeResult(save,origin){
   if(!save)return;
   const record={version:TEST_VERSION,answers:[...answers],completedAt:new Date().toISOString()};
   savedResult=record;
-  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(record));$('storageStatus').textContent='Результат сохранён в этом браузере.';}
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(record));}
   catch{$('storageStatus').textContent='Не удалось сохранить результат в браузере. Скачай картинку, чтобы сохранить его.';}
   updateSavedPanel();$('savedPanel').classList.add('hidden');
 }
