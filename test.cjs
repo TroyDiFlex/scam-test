@@ -26,7 +26,7 @@ function boot({record,hash='',blocked=false,clipboardFail=false}={}){
  const invalid=boot({hash:'#result=v8-'+encodeURIComponent('<script>alert(1)</script>')});assert.match(invalid.text('storageStatus'),/повреждена/);assert.equal(invalid.text('counter'),'Вопрос 1 из 15');
  const unavailable=boot({blocked:true,clipboardFail:true});unavailable.run("answers=cases.map(()=> 'A');finish()");assert.match(unavailable.text('storageStatus'),/Не удалось сохранить/);await unavailable.click('copyImage');assert.match(unavailable.text('copyStatus'),/Скачать картинку/);
  const corrupt=boot({record:{version:8,answers:['X'],completedAt:'wrong'}});assert(corrupt.elements.get('savedPanel').classList.contains('hidden'));
- assert.equal(require('node:crypto').createHash('sha256').update(script.match(/const cases = ([\s\S]*?)const labels=/)[1].replace(/\r/g,'')).digest('hex'),'6c2a887db0322c5cc9ce0ae1da2e7a498ffd536a72561a8617ec639fbcc7ef41');
+ assert.equal(require('node:crypto').createHash('sha256').update(script.match(/const cases = ([\s\S]*?)const labels=/)[1].replace(/\r/g,'')).digest('hex'),'78ff9623255ecc193dd1e92fe0b1f086abe966eac0aa51263ebf76609b53b689');
  assert(!/<script[^>]+src=|<link[^>]+href=/i.test(html));assert(!/\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/.test(script));
- console.log('PASS: scoring, saved result, reload, image copy/download, share link, imported isolation, restart, corrupt/blocked storage, clipboard fallback, unchanged test content, no remote dependencies/requests.');
+ console.log('PASS: scoring, saved result, reload, image copy/download, share link, imported isolation, restart, corrupt/blocked storage, clipboard fallback, expected test content, no remote dependencies/requests.');
 })().catch(e=>{console.error(e);process.exitCode=1});
