@@ -62,6 +62,11 @@ main.intro-screen{min-height:100vh;min-height:100svh;max-width:600px;width:100%;
 @media(max-width:480px){main{padding:14px 12px 28px}header{margin-bottom:12px}h1{font-size:30px;margin-bottom:8px}.card{border-radius:16px;padding:16px}#question{font-size:16px;line-height:1.4;font-weight:550}.options{margin:14px 0}.nav button{flex:1}#quiz .nav{display:grid;grid-template-columns:80px minmax(0,1fr)}main.intro-screen{padding:24px 16px}.intro-screen header{margin-bottom:18px}#welcome{padding:22px 20px}#welcome .welcome-description{font-size:15px;margin-bottom:22px}#start,.intro-screen #previous{width:100%;min-width:0}#resultActions{grid-template-columns:1fr}.result-overview{padding:16px}.stat{padding:13px 12px}.stat>span{font-size:12px}.review{padding:14px}.answer-grid{grid-template-columns:1fr}.review h3{font-size:14px}.scoring-rules{display:grid;grid-template-columns:1fr 1fr;gap:8px}.verdict{padding:20px 0}.score{font-size:46px}}
 @media(max-width:340px){.stats{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.review-state[data-tone="neutral"]{color:var(--muted);background:#aaa5b212}
+.scoring-table{border-collapse:collapse;width:100%;font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums}
+.scoring-table th,.scoring-table td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
+.scoring-table th{color:var(--muted);font-weight:450}.scoring-table tbody th,.scoring-table thead th[rowspan]{text-align:left}
+.scoring-table tbody td{font-size:14px}.scoring-table [data-tone="good"]{color:var(--good)}.scoring-table [data-tone="bad"]{color:var(--bad)}.scoring-table [data-tone="warn"]{color:var(--warn)}
 </style>
 </head>
 <body><main id="app" class="intro-screen">
@@ -80,7 +85,7 @@ main.intro-screen{min-height:100vh;min-height:100svh;max-width:600px;width:100%;
 <div class="verdict" aria-label="Комментарий к результату"><h3 id="verdictTitle"></h3><p id="verdictText"></p><p class="insight" id="verdictInsight"></p></div>
 <div class="stats" id="stats" aria-label="Что получилось и где были ошибки"></div>
 <div class="nav" id="resultActions"><button id="copyImage">Скопировать картинку с результатом</button><button id="downloadImage">Скачать картинку с результатом</button><button id="restart">Пройти заново</button></div><p id="copyStatus" class="small muted" role="status"></p>
-<div class="scoring"><h3>Как начисляются баллы</h3><div class="scoring-rules"><span><strong>15</strong>на старте</span><span><strong class="good">+2</strong>верный ответ</span><span><strong class="bad">−1</strong>неверный ответ</span><span><strong>0</strong>лишняя неопределённость</span></div></div>
+<div class="scoring"><h3>Как начисляются баллы</h3><table class="scoring-table" id="scoringTable"></table></div>
 <h2>Разбор ответов</h2><div id="review"></div></section>
 
 <noscript>Для прохождения теста необходимо включить JavaScript в браузере.</noscript>
@@ -447,12 +452,30 @@ const labels={A:'Скорее всего, мошенничество',B:'Ско�
 const $=id=>document.getElementById(id);let index=0,answers=Array(cases.length).fill(null);
 function render(focus=false){const n=answers.filter(Boolean).length;$('counter').textContent=`Вопрос ${index+1} из ${cases.length}`;$('answered').textContent=`Отвечено: ${n}`;$('bar').style.width=`${n/cases.length*100}%`;$('progress').setAttribute('aria-valuenow',n);$('question').textContent=cases[index][0];$('options').replaceChildren();for(const [value,label] of Object.entries(labels)){const el=document.createElement('label');el.className='option';const input=document.createElement('input');input.type='radio';input.name='answer';input.value=value;input.checked=answers[index]===value;input.addEventListener('change',()=>{answers[index]=value;$('next').disabled=false;const count=answers.filter(Boolean).length;$('answered').textContent=`Отвечено: ${count}`;$('bar').style.width=`${count/cases.length*100}%`;$('progress').setAttribute('aria-valuenow',count)});const span=document.createElement('span');span.textContent=label;el.append(input,span);$('options').append(el)}$('back').disabled=index===0;$('next').disabled=!answers[index];$('next').textContent=index===cases.length-1?'Показать результат':'Далее';if(focus){$('question').focus({preventScroll:true});window.scrollTo(0,0)}}
 $('back').addEventListener('click',()=>{if(index>0){index--;render(true)}});$('next').addEventListener('click',()=>{if(!answers[index])return;if(index<cases.length-1){index++;render(true)}else if(answers.every(Boolean)){finish()}});
-const pointsFor=(answer,key)=>answer===key?2:answer==='C'?0:-1;
-function assess(points,match,miss,reject,check,overconfident,total){
-  const fraction=(points-total)/(total*2);
+const SCORE_RULES={A:{A:3,B:-3,C:1},B:{A:0,B:3,C:1},C:{A:2,B:-1,C:3}};
+const pointsFor=(answer,key)=>SCORE_RULES[key][answer];
+const pointsText=value=>value>0?'+'+value:String(value).replace('-','−');
+function renderScoringTable(){
+  const head=document.createElement('thead'),top=document.createElement('tr');
+  const rowAxis=document.createElement('th');rowAxis.textContent='По разбору';rowAxis.setAttribute('rowspan','2');rowAxis.setAttribute('scope','col');
+  const columnAxis=document.createElement('th');columnAxis.textContent='Твой ответ';columnAxis.setAttribute('colspan','3');columnAxis.setAttribute('scope','colgroup');top.append(rowAxis,columnAxis);
+  const columns=document.createElement('tr'),short={A:'Скам',B:'Легальное',C:'Оба варианта'};
+  for(const key of Object.keys(short)){const th=document.createElement('th');th.setAttribute('scope','col');th.textContent=short[key];columns.append(th);}
+  head.append(top,columns);const body=document.createElement('tbody');
+  for(const key of Object.keys(short)){
+    const tr=document.createElement('tr'),th=document.createElement('th');th.setAttribute('scope','row');th.textContent=short[key];tr.append(th);
+    for(const answer of Object.keys(short)){const td=document.createElement('td'),n=pointsFor(answer,key);td.textContent=pointsText(n);td.dataset.tone=answer===key?'good':n<0?'bad':n>0?'warn':'neutral';tr.append(td);}
+    body.append(tr);
+  }
+  $('scoringTable').replaceChildren(head,body);
+}
+function assess(points,match,miss,reject,check,overconfident,total,cautious=0,trusting=0){
+  const fraction=Math.min(Math.max(0,points)/(total*3),match/total);
   let title,description,insight='';
   if(match===total)return {title:'А вы случайно не мошенник?',description:'Ни одной ошибки! Мошенникам придётся поискать кого-нибудь попроще.',insight:''};
-  if(fraction>=.8){title='Слишком хорошо, чтобы вас обмануть?';description='Радар работает отлично. Если у схемы есть подвох, у неё с тобой проблемы.';}
+  if(miss===0&&reject>=2&&match/total<.55){title='Антискам-фильтр на максималках';description='Осторожности хватает с запасом. Осталось научить фильтр пропускать нормальные предложения.';}
+  else if(miss===0&&check>=2&&match/total<.55){title='Режим «лучше перестрахуюсь»';description='Твой фильтр любит оставлять вопрос открытым. Иногда подвох уже виден, а иногда предложение вполне обычное.';}
+  else if(fraction>=.8){title='Слишком хорошо, чтобы вас обмануть?';description='Радар работает отлично. Если у схемы есть подвох, у неё с тобой проблемы.';}
   else if(fraction>=.55){title='Радар работает';description='Большинство ситуаций ты оценил верно. До встроенного детектора подвоха осталось несколько настроек.';}
   else if(fraction>=.25){title='Есть куда расти';description='Радар уже на месте. Осталось настроить, на что пищать, а что спокойно пропускать.';}
   else{title='Радару нужна настройка';description='Этот раунд оказался непростым. Хорошо, что здесь можно потерять только баллы.';}
@@ -463,14 +486,24 @@ function assess(points,match,miss,reject,check,overconfident,total){
   else if(reject>=2)notes.push('Несколько легальных предложений попали под подозрение. Осторожность полезна, но фильтр иногда захватывает лишнее.');
   else if(miss===1)notes.push('Одно рискованное предложение показалось легальным. В разборе видно, на какой детали сработала ловушка.');
   else if(reject===1)notes.push('Одно легальное предложение показалось мошенничеством. Фильтр сработал с запасом.');
-  if(overconfident>0)notes.push('В отдельных вопросах ты выбрал «мошенничество» или «легальное», а в разборе верен ответ «оба варианта правдоподобны». Номера этих вопросов указаны ниже.');
+  if(trusting>0)notes.push('В неоднозначных ситуациях ты иногда склонялся к доверию. Риск ещё оставался, поэтому за такие ответы начислен небольшой штраф.');
+  else if(cautious>0)notes.push('В неоднозначных ситуациях ты предпочёл заподозрить скам. За осторожность начислена часть баллов, хотя точным ответом было «оба варианта правдоподобны».');
+  else if(overconfident>0)notes.push('В отдельных вопросах ты выбрал «мошенничество» или «легальное», а в разборе верен ответ «оба варианта правдоподобны». Номера этих вопросов указаны ниже.');
   if(check>0&&notes.length<2)notes.push('Иногда ты выбирал «оба варианта правдоподобны» там, где признаки позволяли сделать более определённый вывод.');
   insight=notes.slice(0,2).join(' ');
   return {title,description,insight};
 }
 
-function scoreTone(points,max){const f=(points-max/3)/(max*2/3);if(f<.25)return ['#fb7185','rgba(251,113,133,.10)'];if(f<.55)return ['#fbbf24','rgba(251,191,36,.09)'];if(f<.8)return ['#a3e635','rgba(163,230,53,.08)'];return ['#86d9ae','rgba(134,217,174,.10)'];}
-function renderScore(points,max){const [color,tint]=scoreTone(points,max);$('results').style.setProperty('--result-color',color);$('results').style.setProperty('--result-tint',tint);const value=document.createElement('span');value.textContent=String(points);const maximum=document.createElement('span');maximum.className='score-max';maximum.textContent=`/ ${max}`;$('score').replaceChildren(value,maximum);const positive=Math.max(0,points);$('resultFill').style.width=`${positive/max*100}%`;$('resultMeter').setAttribute('aria-valuemax',max);$('resultMeter').setAttribute('aria-valuenow',positive);$('resultMeter').setAttribute('aria-valuetext',`${points} из ${max}`);}
+function scoreTone(points,max,match,total){const f=Math.min(Math.max(0,points)/max,match/total);if(f<.25)return ['#fb7185','rgba(251,113,133,.10)'];if(f<.55)return ['#fbbf24','rgba(251,191,36,.09)'];if(f<.8)return ['#a3e635','rgba(163,230,53,.08)'];return ['#86d9ae','rgba(134,217,174,.10)'];}
+function renderScore(points,max,match){
+  const min=cases.reduce((sum,c)=>sum+Math.min(...Object.values(SCORE_RULES[c[1]])),0);
+  const [color,tint]=scoreTone(points,max,match,cases.length);$('results').style.setProperty('--result-color',color);$('results').style.setProperty('--result-tint',tint);
+  const value=document.createElement('span');value.textContent=String(points).replace('-','−');
+  const maximum=document.createElement('span');maximum.className='score-max';maximum.textContent=`/ ${max}`;$('score').replaceChildren(value,maximum);
+  $('resultFill').style.width=`${(points-min)/(max-min)*100}%`;
+  $('resultMeter').setAttribute('aria-valuemin',min);$('resultMeter').setAttribute('aria-valuemax',max);$('resultMeter').setAttribute('aria-valuenow',points);$('resultMeter').setAttribute('aria-valuetext',`${points} из ${max}`);
+}
+
 function finish({save=true,origin='Результат'}={}){
   let match=0,miss=0,reject=0,check=0,overconfident=0;
   cases.forEach((c,i)=>{
@@ -480,10 +513,10 @@ function finish({save=true,origin='Результат'}={}){
     if(answers[i]==='C'&&c[1]!=='C')check++;
     if(c[1]==='C'&&answers[i]!=='C')overconfident++;
   });
-  const points=cases.length+cases.reduce((total,c,i)=>total+pointsFor(answers[i],c[1]),0);
-  renderScore(points,cases.length*3);
-  $('matchCount').textContent=`Правильных ответов: ${match} из ${cases.length}.`;
-  const verdict=assess(points,match,miss,reject,check,overconfident,cases.length);
+  const points=cases.reduce((total,c,i)=>total+pointsFor(answers[i],c[1]),0);
+  renderScore(points,cases.length*3,match);
+  $('matchCount').textContent=`Точных ответов: ${match} из ${cases.length}.`;
+  const verdict=assess(points,match,miss,reject,check,overconfident,cases.length,cases.filter((c,i)=>c[1]==='C'&&answers[i]==='A').length,cases.filter((c,i)=>c[1]==='C'&&answers[i]==='B').length);
   $('verdictTitle').textContent=verdict.title;$('verdictText').textContent=verdict.description;$('verdictInsight').textContent=verdict.insight;
   $('stats').replaceChildren();
   const groups=[
@@ -507,10 +540,10 @@ function finish({save=true,origin='Результат'}={}){
   $('review').replaceChildren();
   cases.forEach((c,i)=>{
     const box=document.createElement('article');box.className='review';box.id='review-'+(i+1);
-    const matched=answers[i]===c[1],tone=matched?'good':answers[i]==='C'?'warn':'bad';
+    const matched=answers[i]===c[1],award=pointsFor(answers[i],c[1]),tone=matched?'good':award>0?'warn':award<0?'bad':'neutral';
     const meta=document.createElement('div');meta.className='review-meta';
     const number=document.createElement('span');number.textContent='ВОПРОС '+(i+1);
-    const state=document.createElement('span');state.className='review-state';state.dataset.tone=tone;state.textContent=matched?'✓ Верно':answers[i]==='C'?'Неопределённость':'Ответ не совпал';meta.append(number,state);
+    const state=document.createElement('span');state.className='review-state';state.dataset.tone=tone;state.textContent=(matched?'✓ Верно':award>0?'Частично':award<0?'Штраф':'Без баллов')+' · '+pointsText(award);meta.append(number,state);
     const h=document.createElement('h3');h.textContent=c[0];
     const answerGrid=document.createElement('div');answerGrid.className=matched?'answer-grid single':'answer-grid';
     function answerBox(label,value,color){const panel=document.createElement('div');panel.className='answer-box';panel.dataset.tone=color;const caption=document.createElement('span');caption.className='answer-label';caption.textContent=label;const valueText=document.createElement('p');valueText.textContent=value;panel.append(caption,valueText);return panel;}
@@ -602,6 +635,6 @@ $('downloadImage').addEventListener('click',async()=>{
 });
 window.addEventListener('hashchange',openSharedResult);
 $('start').addEventListener('click',()=>{$('app').classList.remove('intro-screen');$('storageStatus').textContent='';$('welcome').classList.add('hidden');$('savedPanel').classList.add('hidden');$('quiz').classList.remove('hidden');render(true);});
-loadSaved();if(!openSharedResult())render();
+renderScoringTable();loadSaved();if(!openSharedResult())render();
 
 </script></body></html>

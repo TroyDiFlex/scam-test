@@ -38,13 +38,24 @@ function boot({record,hash='',blocked=false,clipboardFail=false}={}){
  assert.match(app.run('assess(30,10,2,0,3,0,15).insight'),/рискованных предложений показались легальными/);
  assert(!app.run('assess(30,10,0,0,2,3,15).insight').includes('показались легальными'));
 
- const worst=boot();worst.run("answers=cases.map(c=>c[1]==='A'?'B':'A');finish()");assert.equal(worst.text('score'),'0/ 45');
+ const expectedRules={A:{A:3,B:-3,C:1},B:{A:0,B:3,C:1},C:{A:2,B:-1,C:3}};
+ for(const [key,choices] of Object.entries(expectedRules))for(const [answer,n] of Object.entries(choices))assert.equal(app.run(`pointsFor('${answer}','${key}')`),n);
+ const table=app.elements.get('scoringTable').children[1];assert.deepEqual(table.children.map(row=>row.children.slice(1).map(td=>td.textContent)),[['+3','−3','+1'],['0','+3','+1'],['+2','−1','+3']]);
+ for(const [answer,expected] of [['A',27],['B',-9],['C',21]]){
+   const fixed=boot();fixed.run(`answers=cases.map(()=>'${answer}');finish({save:false})`);assert.equal(fixed.text('score'),String(expected).replace('-','−')+'/ 45');assert(!fixed.text('verdictTitle').includes('Слишком хорошо'));assert(!fixed.text('verdictText').includes('Большинство ситуаций ты оценил верно'));
+ }
+ const lowest=boot();lowest.run("answers=cases.map(c=>c[1]==='B'?'A':'B');finish({save:false})");assert.equal(lowest.text('score'),'−24/ 45');assert.equal(lowest.elements.get('resultMeter').attrs['aria-valuemin'],-24);assert.equal(lowest.elements.get('resultMeter').attrs['aria-valuenow'],-24);assert.equal(lowest.elements.get('resultFill').style.width,'0%');
+ const zero=boot();zero.run("answers=cases.map(c=>c[1]==='A'?'B':c[1]==='B'?'B':'A');finish({save:false})");assert.equal(zero.text('score'),'0/ 45');
+ const worst=boot();worst.run("answers=cases.map(c=>c[1]==='A'?'B':'A');finish()");assert.equal(worst.text('score'),'−15/ 45');
  assert.equal(app.run('assess(45,15,0,0,0,0,15).title'),'А вы случайно не мошенник?');
  assert.equal(app.run('assess(39,13,0,0,0,0,15).title'),'Слишком хорошо, чтобы вас обмануть?');
- const firstReview=app.elements.get('review').children[0];assert.equal(firstReview.children.length,4);assert.equal(firstReview.children[2].children.length,1);assert.equal(firstReview.children[0].children[1].textContent,'✓ Верно');assert.equal(firstReview.children[2].children[0].dataset.tone,'good');assert.equal(firstReview.children[3].tag,'details');assert.equal(firstReview.children[3].children[2].tag,'details');assert(!firstReview.children[3].open);assert(!firstReview.children[3].children[2].open);
- const mixed=boot();mixed.run("answers=cases.map(c=>c[1]);for(const i of [0,1,2,3,12])answers[i]='A';finish({save:false})");assert.equal(mixed.text('score'),'30/ 45');
+ const firstReview=app.elements.get('review').children[0];assert.equal(firstReview.children.length,4);assert.equal(firstReview.children[2].children.length,1);assert.equal(firstReview.children[0].children[1].textContent,'✓ Верно · +3');assert.equal(firstReview.children[2].children[0].dataset.tone,'good');assert.equal(firstReview.children[3].tag,'details');assert.equal(firstReview.children[3].children[2].tag,'details');assert(!firstReview.children[3].open);assert(!firstReview.children[3].children[2].open);
+ const mixed=boot();mixed.run("answers=cases.map(c=>c[1]);for(const i of [0,1,2,3,12])answers[i]='A';finish({save:false})");assert.equal(mixed.text('score'),'36/ 45');
  const cards=mixed.elements.get('stats').children;assert.deepEqual(cards.map(x=>x.children[0].textContent),['0','2','0','3']);assert.equal(cards[0].dataset.active,'false');assert.equal(cards[1].dataset.active,'true');assert.match(cards[3].children[1].textContent,/Один вариант вместо/);assert.deepEqual(cards[3].children[2].children.map(x=>x.href),['#review-1','#review-3','#review-13']);
- const mixedReview=mixed.elements.get('review').children;assert.equal(mixedReview[0].id,'review-1');assert.equal(mixedReview[0].children[2].children.length,2);assert.equal(mixedReview[0].children[2].children[0].dataset.tone,'bad');assert.equal(mixedReview[0].children[2].children[1].dataset.tone,'good');assert.equal(mixedReview[4].children[2].children.length,1);
+ const mixedReview=mixed.elements.get('review').children;assert.equal(mixedReview[0].id,'review-1');assert.equal(mixedReview[0].children[2].children.length,2);assert.equal(mixedReview[0].children[2].children[0].dataset.tone,'warn');assert.equal(mixedReview[0].children[2].children[1].dataset.tone,'good');assert.equal(mixedReview[4].children[2].children.length,1);
+ let displayedSum=0;for(const row of mixedReview){const badge=row.children[0].children[1].textContent;displayedSum+=Number(badge.match(/([+−-]?\d+)$/)[1].replace('−','-'));}assert.equal(displayedSum,36);
+ const risky=boot();risky.run("answers=cases.map(c=>c[1]);answers[4]='B';answers[0]='B';finish({save:false})");assert.match(risky.elements.get('review').children[4].children[0].children[1].textContent,/Штраф · −3/);assert.match(risky.elements.get('review').children[0].children[0].children[1].textContent,/Штраф · −1/);
+ const cautious=boot();cautious.run("answers=cases.map(c=>c[1]);answers[1]='A';finish({save:false})");assert.match(cautious.elements.get('review').children[1].children[0].children[1].textContent,/Без баллов · 0/);
  const uncertain=legacy.elements.get('review').children[5];assert.equal(uncertain.children[2].children[0].dataset.tone,'warn');
  assert(!html.includes('Подробнее о результате'));assert(!html.includes('Уверенный ответ при нехватке данных'));assert(!html.includes('class="privacy-note"'));assert(!html.includes('ключ v'));assert(!html.includes('приватном режиме'));
  assert(!html.includes('id="shareLink"'));assert(!html.includes('id="copy"'));
