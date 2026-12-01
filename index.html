@@ -118,7 +118,7 @@ main.intro-screen{min-height:100vh;min-height:100svh;max-width:600px;width:100%;
 <h2 id="question" tabindex="-1"></h2><div class="options" id="options" role="radiogroup" aria-labelledby="question"></div>
 <div class="nav"><button id="back">Назад</button><button class="primary" id="next" disabled>Далее</button></div>
 </section>
-<section class="card hidden" id="results" aria-label="Результаты"><p class="eyebrow" id="resultOrigin">Результат</p><h2 id="resultTitle" tabindex="-1">Набранные баллы</h2><div class="result-overview"><div class="score" id="score"></div><div class="result-meter" id="resultMeter" role="meter" aria-label="Баллы относительно максимума" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><span id="resultFill"></span></div><p class="muted" id="matchCount"></p></div><div class="verdict" aria-label="Комментарий к результату"><h3 id="verdictTitle"></h3><p id="verdictText"></p><p class="insight" id="verdictInsight"></p></div><div class="scoring"><h3>Как начислялись баллы</h3><div class="scoring-row"><span>Правильный ответ, включая обоснованную неопределённость</span><strong class="good">+2</strong></div><div class="scoring-row"><span>Неправильная оценка</span><strong class="bad">−1</strong></div><div class="scoring-row"><span>Неоправданный выбор «Оба варианта правдоподобны»</span><strong>0</strong></div></div><p class="muted">Это учебная оценка по признакам риска. Точные вероятности для этих сценариев неизвестны. Приведённые примеры подтверждают существование схем или бизнес-моделей, но не их статистическую частоту. Ключ отражает наиболее обоснованную оценку по условию, а не установленную подлинность конкретного предложения.</p><div class="stats" id="stats"></div><div class="nav" style="margin-bottom:24px"><button id="copyImage">Скопировать картинку</button><button id="downloadImage">Скачать картинку</button><button id="shareLink">Скопировать ссылку</button><button id="copy">Скопировать текст</button><button id="restart">Пройти заново</button></div><p id="copyStatus" class="small muted" role="status"></p><p class="small muted">В ссылке будут ответы: получатель увидит баллы, комментарий и разбор. Они находятся после # и не передаются серверу сайта.</p><h2>Разбор ответов</h2><div id="review"></div></section>
+<section class="card hidden" id="results" aria-label="Результаты"><p class="eyebrow" id="resultOrigin">Результат</p><h2 id="resultTitle" tabindex="-1">Набранные баллы</h2><div class="result-overview"><div class="score" id="score"></div><div class="result-meter" id="resultMeter" role="meter" aria-label="Баллы относительно максимума" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><span id="resultFill"></span></div><p class="muted" id="matchCount"></p></div><div class="verdict" aria-label="Комментарий к результату"><h3 id="verdictTitle"></h3><p id="verdictText"></p><p class="insight" id="verdictInsight"></p></div><div class="scoring"><h3>Как начислялись баллы</h3><div class="scoring-row"><span>Верная оценка риска по условию</span><strong class="good">+2</strong></div><div class="scoring-row"><span>Неправильная оценка</span><strong class="bad">−1</strong></div><div class="scoring-row"><span>Неоправданный выбор «Оба варианта правдоподобны»</span><strong>0</strong></div></div><p class="muted">Оценивается риск потерять деньги по совокупности признаков. Реальный легальный аналог не отменяет характерные признаки обмана. Вариант «Оба варианта правдоподобны» означает, что решающих сведений для выбора недостаточно; это не измеренная вероятность 50/50. «Скорее легальное» не гарантирует безопасность. Ключ представляет экспертную учебную оценку, а не статистику частоты мошенничества.</p><div class="stats" id="stats"></div><div class="nav" style="margin-bottom:24px"><button id="copyImage">Скопировать картинку</button><button id="downloadImage">Скачать картинку</button><button id="shareLink">Скопировать ссылку</button><button id="copy">Скопировать текст</button><button id="restart">Пройти заново</button></div><p id="copyStatus" class="small muted" role="status"></p><p class="small muted">В ссылке будут ответы: получатель увидит баллы, комментарий и разбор. Они находятся после # и не передаются серверу сайта.</p><h2>Разбор ответов</h2><div id="review"></div></section>
 <noscript>Для прохождения теста необходимо включить JavaScript в браузере.</noscript>
 </main>
 <script>
@@ -126,82 +126,89 @@ main.intro-screen{min-height:100vh;min-height:100svh;max-width:600px;width:100%;
 const cases = [
   [
     "Тебе предлагают удалённую подработку: повышать рейтинг товаров на маркетплейсах. Опыт не требуется, работа занимает около часа в день. За первое выполненное задание тебе действительно выплачивают 300 рублей.",
-    "C",
-    "Первая выплата показывает только, что за одно задание заплатили. Денежные вознаграждения за отзывы действительно предлагают, в том числе вне официальных программ маркетплейсов. Но такие выплаты также используются в мошеннических схемах с выкупом товаров. Пока неизвестны дальнейшие задания и заказчик, обе версии правдоподобны. Накрутка рейтинга может нарушать правила площадки. Не вноси деньги за доступ к заданиям."
+    "A",
+    "Накрутка рейтингов с лёгкими заданиями и небольшой первой выплатой характерна для схем с последующим внесением собственных денег. Первая выплата помогает завоевать доверие и не делает продолжение безопасным. Для оценки риска такую подработку следует считать подозрительной. Не вноси деньги за задания, выкуп товаров или вывод заработка. Существование программ вознаграждения за реальные отзывы не снимает признаки риска в этом предложении."
   ],
   [
     "Компания предлагает тебе 1 200 рублей за получасовой видеозвонок, во время которого нужно пользоваться их сайтом и вслух озвучивать свои мысли. Специальные знания не требуются.",
     "B",
-    "UX-тестирование — реальная практика. Компания платит за наблюдение за поведением обычного пользователя, чтобы улучшить свой продукт. Проверь организатора независимо; не предоставляй пароли и банковские данные."
+    "Оплата за наблюдение за работой пользователя с сайтом соответствует обычному UX-исследованию. В условии нет требования вложить деньги, купить доступ или сообщить банковские коды. По описанным признакам предложение скорее легальное. До участия проверь организатора; не показывай пароли, банковские данные и личные документы во время демонстрации экрана."
   ],
   [
     "В районном чате предлагают совместную закупку товаров для дома. Организатор собирает заказы нескольких человек, чтобы купить товары по оптовой цене, и берёт 10% за свою работу. Оплатить заказ нужно заранее, получить товар можно через две недели.",
     "C",
-    "Совместные закупки действительно существуют: оптовый заказ позволяет снизить цену, а организатор получает сбор. Однако предоплата незнакомому посреднику создаёт риск хищения или срыва поставки. Условие не позволяет уверенно отнести предложение к одной категории. Проверь реквизиты, историю закупок, условия возврата и отзывы независимо от организатора."
+    "Предоплата и сбор организатора обычны для совместных закупок, но деньги передаются посреднику до получения товара. Здесь оценку определяют его история, проверяемые реквизиты, поставщик и условия возврата; в вопросе этого нет. Нет достаточных оснований считать предложение ни безопасным, ни характерной мошеннической схемой. Это не разрешение платить: сначала проверь организатора и условия, а при невозможности проверки откажись от предоплаты."
   ],
   [
     "Знакомый предлагает тебе открыть счёт в банке. За это вам обоим начислят денежное вознаграждение. Никаких платных услуг оформлять не требуется.",
     "B",
-    "Банковская реферальная программа — реальная бизнес-модель. Банку выгодно платить за привлечение клиентов. Условия нужно проверить на официальном сайте или в приложении банка. Никому не передавай доступ к счёту."
+    "Бонус за привлечение клиента соответствует банковской реферальной программе: банк оплачивает привлечение, участник не обязан передавать деньги или доступ к счёту. По описанным условиям предложение скорее легальное. Проверь акцию в официальном приложении банка и оформляй счёт самостоятельно. Просьба передать карту, коды или доступ к счёту изменила бы оценку на опасную."
   ],
   [
     "Тебе предлагают работу финансовым ассистентом. Владелец компании живёт за границей и объясняет, что из-за санкций ему сложно принимать платежи от российских клиентов. Тебе нужно принимать их на свою банковскую карту, переводить деньги поставщикам и оставлять себе 5% от каждой операции.",
     "A",
-    "Объяснение про санкции не устраняет риск дропперства: через твой личный счёт могут проводить похищенные деньги. Возможны блокировка счетов и юридическая ответственность. Не используй личный счёт для таких расчётов."
+    "Приём чужих платежей на личную карту с последующими переводами за процент характерен для вовлечения в дропперство. Объяснение про санкции не снижает риск: через счёт могут проводить похищенные деньги. Возможны финансовые потери, ограничения по счетам и юридические последствия. Не принимай такую работу и не передавай доступ к карте."
   ],
   [
     "Приходит СМС о зачислении 4 800 рублей на банковскую карту. Через несколько минут с незнакомого номера пишет женщина: она ошиблась при переводе денег дочери. Просит вернуть ту же сумму на номер телефона, с которого пишет.",
-    "C",
-    "Ошибочные переводы случаются, но СМС о поступлении может быть поддельной, а номер отправителя сообщения — подменённым. Даже совпадение номера с реквизитами возврата не доказывает ни честность, ни мошенничество. Проверь поступление в банковском приложении, не трать деньги и не отправляй отдельный перевод по просьбе незнакомца. Если перевод настоящий, обратись в банк для возврата исходному отправителю."
+    "A",
+    "СМС о поступлении денег и последующая просьба незнакомца вернуть сумму отдельным переводом соответствуют известной схеме обмана. Само СМС не доказывает зачисление. Банк России прямо рекомендует считать такую ситуацию подозрительной. Не отправляй деньги по просьбе незнакомца: самостоятельно проверь счёт в банковском приложении. Если зачисление действительно было, сообщи своему банку и согласуй возврат через него. Возможность настоящей ошибки не делает самостоятельный перевод безопасным."
   ],
   [
     "Маркетинговое агентство предлагает посетить ресторан, заказать еду за свои деньги и заполнить анкету о качестве обслуживания. После проверки отчёта обещают возместить стоимость заказа и заплатить ещё 1 000 рублей за работу.",
     "B",
-    "Тайный покупатель — реальная деятельность. Бизнес платит за независимую оценку обслуживания. До расходов нужно проверить агентство и письменные условия возмещения. Не перечисляй деньги самому агентству за доступ к заданиям."
+    "Проверка ресторана с отчётом, компенсацией чека и отдельным вознаграждением соответствует работе тайного покупателя. В условии платят ресторану за полученную еду, а не посреднику за право получить заработок; характерного признака выманивания взноса нет. Предложение скорее легальное, но риск невозмещения расходов остаётся: до визита проверь агентство и письменно согласуй лимит чека, требования к отчёту и сроки оплаты."
   ],
   [
     "Тебе пишет представитель юридической компании. Он знает, что несколько месяцев назад из-за мошенников у тебя пропали деньги, и предлагает помочь вернуть их. Основное вознаграждение он получит после возврата денег, а сейчас нужно оплатить 1 200 рублей за оформление документов в МФЦ.",
     "A",
-    "Незапрошенное обращение к бывшей жертве с обещанием вернуть деньги и просьбой о небольшом авансе характерно для повторного мошенничества. Упоминание МФЦ не подтверждает необходимость платежа. Проверь юриста самостоятельно, а стоимость и назначение услуг — непосредственно в МФЦ."
+    "Незапрошенное обращение к человеку, уже потерявшему деньги, обещание возврата и небольшой аванс характерны для повторного обмана пострадавших. Знание прошлой истории и упоминание МФЦ не подтверждают необходимость платежа. Не оплачивай такое обещание возврата; самостоятельно проверь организацию, договор и назначение платежа."
   ],
   [
     "После онлайн-собеседования тебе предлагают удалённую работу. Компания готова компенсировать покупку рабочего ноутбука вместе с первой зарплатой. Купить его нужно за свои деньги у определённого поставщика: рекрутер объясняет, что у компании с ним договор на обслуживание техники.",
     "A",
-    "Требование заранее приобрести технику у назначенного продавца — серьёзный признак мошенничества. Магазин может оказаться подставным, а обещанная работа и компенсация — вымышленными. Работодатель действительно может компенсировать использование личного оборудования, но это не подтверждает такую покупку. Не плати по инструкции рекрутера; проверь работодателя по независимым контактам и условия трудового договора."
+    "Покупка техники за свои деньги у назначенного рекрутером поставщика до первой зарплаты соответствует известной схеме: деньги получает подставной магазин, работа и компенсация не появляются. Возможность компенсации личного оборудования у настоящего работодателя не снимает этот признак риска. Не оплачивай покупку по инструкции рекрутера; проверь компанию по независимо найденным контактам."
   ],
   [
     "Ты случайно знакомишься с человеком противоположного пола. Вы начинаете регулярно общаться, несколько раз встречаетесь, в том числе в ресторане, где новый знакомый угощает тебя за свой счёт. Через несколько недель он рассказывает, что неплохо зарабатывает на инвестициях, и предлагает бесплатно научить тебя.",
-    "C",
-    "Личные встречи и оплата ужина могут быть проявлением обычного интереса, но не подтверждают честность инвестиционного предложения. Романтическое доверие используется и в мошеннических схемах. Пока неизвестно, куда предлагается вкладывать деньги и как устроен заработок, обе версии правдоподобны. Не переходи по рекомендованным инвестиционным ссылкам и не переводи деньги без независимой проверки."
+    "A",
+    "Новый знакомый сначала выстраивает личное доверие, затем переводит общение к заработку на инвестициях. Такое сочетание характерно для инвестиционного мошенничества через отношения. Личные встречи и оплаченные ужины не проверяют ни инвестиционную платформу, ни честность советов. С точки зрения риска предложение следует считать подозрительным. Не передавай деньги знакомому и не пополняй рекомендованные им площадки без независимой проверки."
   ],
   [
     "Медицинский центр предлагает 15 000 рублей за участие в исследовании. Сначала просят заполнить анкету, а на первом визите предъявить паспорт и СНИЛС, рассказать о перенесённых заболеваниях и пройти обследование. Перед участием предстоит подписать целый пакет документов, включая согласие на обработку персональных и медицинских данных.",
     "B",
-    "Оплачиваемые клинические исследования существуют, а вознаграждение компенсирует время и неудобства добровольцев. Паспорт, СНИЛС, сведения о здоровье и письменное информированное согласие действительно могут потребоваться для участия. Эти условия сами по себе не свидетельствуют об обмане. Однако не отправляй документы неизвестному посреднику: сначала независимо проверь клинику, разрешение Минздрава на исследование и порядок обработки данных. Медицинские риски оценивай отдельно; подписывай документы только после ознакомления и обсуждения с врачом."
+    "Оплата участия, очное обследование, документы и информированное согласие соответствуют организации клинического исследования. В условии нет требования оплатить участие, перевести залог или переслать документы неизвестному посреднику. По признакам денежного мошенничества предложение скорее легальное. До передачи данных независимо проверь клинику и исследование. Этот ответ не оценивает медицинскую безопасность: риски участия нужно отдельно обсудить с врачом и прочитать документы."
   ],
   [
     "Ты продаёшь телефон на Авито. Покупатель готов заказать его через Авито Доставку. Он присылает скриншот, на котором Авито просит обратиться к продавцу для подтверждения заявки, и отправляет ссылку для подтверждения заказа.",
     "A",
-    "Характерная схема фишинга под видом Авито Доставки. Скриншот легко подделать. Настоящий заказ и необходимые действия отображаются в самом приложении или на сайте Авито. Не переходи по ссылке покупателя, а проверь заказ самостоятельно."
+    "Ссылка от покупателя для подтверждения Авито Доставки и скриншот вместо заказа в твоём аккаунте характерны для фишинга. Через поддельную страницу могут получить данные карты и деньги. Не переходи по присланной ссылке: открой приложение Авито самостоятельно и проверь заказ там."
   ],
   [
     "Тебе приходит письмо о том, что компания, услугами которой тебе доводилось пользоваться, проиграла судебное разбирательство. Теперь тебе полагается денежная компенсация, хотя жалоб от тебя не поступало.",
     "C",
-    "В России бывают компенсационные программы по результатам споров компаний с регуляторами. Но отдельное письмо не подтверждает, что ты имеешь право на деньги или что его отправила компания. Проверь официальное сообщение и условия программы независимо от письма. Не плати за получение компенсации."
+    "Уведомление о компенсации без личной жалобы возможно, но письмо само по себе не подтверждает право на выплату. В описании нет ссылки, требования оплаты, запроса кодов или банковских данных, поэтому оснований для уверенного выбора одной версии недостаточно. Наличие настоящих компенсационных программ не делает письмо безопасным: проверь программу через самостоятельно открытый официальный сайт компании. Любая просьба заплатить за получение выплаты существенно повышает риск мошенничества."
   ],
   [
     "Тебе предлагают бесплатное недельное обучение фрилансу: рассказывают, как работать удалённым ассистентом предпринимателя, вести переписку и выполнять поручения. После курса обещают доступ к клиентам и говорят, что получают процент с заработка учеников. Для активации доступа к первым заказам нужно один раз заплатить 1 500 рублей.",
     "A",
-    "Предоплата за доступ к обещанным заказам — распространённая схема обмана при трудоустройстве и на фрилансе. Платные подписки на настоящих биржах существуют, но бесплатное обучение с обещанием клиентов и последующим обязательным платежом требует повышенной осторожности. Не плати за обещание заработка неизвестному посреднику."
+    "После бесплатного курса требуют заплатить за активацию доступа к обещанным заказам. Это характерный способ выманить деньги у ищущих работу; обещание брать процент с будущего заработка не устраняет риск обязательного взноса. Платные функции настоящих бирж существуют, но не подтверждают честность этого посредника. Не плати за обещание клиентов."
   ],
   [
     "Ты собираешься купить ноутбук за 60 000 рублей. В магазине предлагают рассрочку без переплаты. При оформлении оказывается, что договор нужно заключить с банком, который начисляет проценты. Консультант объясняет, что магазин сделает скидку на ноутбук на сумму процентов, поэтому платить больше заявленной цены не придётся.",
     "B",
-    "Так действительно устроена одна из моделей банковской рассрочки: продавец компенсирует проценты, чтобы увеличить продажи. Сама форма кредитного договора не означает обман. Но объяснение консультанта ещё не гарантирует отсутствие переплаты: сверь сумму всех платежей, полную стоимость кредита и дополнительные услуги в документах до подписания."
+    "Кредит с банковскими процентами и скидкой от магазина может давать рассрочку без переплаты: такая модель используется в розничных продажах. Сам кредитный договор не указывает на обман. До подписания проверь итоговую сумму всех платежей и дополнительные услуги. Если вместе они превышают обещанные 60 000 рублей, условие об отсутствии переплаты не выполнено; объяснения консультанта не заменяют документы."
   ]
 ];
+const TEST_VERSION=9;
 const evidence = [
   [
+    [
+      "Предупреждение регулятора",
+      "FTC описывает схемы с простыми заданиями по повышению рейтингов: небольшие реальные выплаты в начале создают доверие перед требованием внести собственные деньги. Это описание признаков схемы, а не измеренная вероятность для любого приглашения.",
+      "FTC — задания с первой выплатой",
+      "https://www.ftc.gov/news-events/data-visualizations/data-spotlight/2024/12/paying-get-paid-gamified-job-scams-drive-record-losses"
+    ],
     [
       "Реальный случай",
       "ОМВД по Рузскому округу сообщило о девушке, получившей первые 300 рублей за оценки товаров. Позже ей предложили выкупать товары; в итоге она потеряла около 500 000 рублей. По сообщению полиции возбуждено уголовное дело.",
@@ -266,6 +273,12 @@ const evidence = [
     ]
   ],
   [
+    [
+      "Предупреждение регулятора",
+      "Банк России рассматривает СМС о зачислении с последующей просьбой незнакомца вернуть деньги как ситуацию, похожую на мошенническую схему. Рекомендует проверить счёт и обратиться в банк, если деньги действительно поступили.",
+      "Банк России — ошибочное зачисление",
+      "https://www.cbr.ru/faq/information_security/"
+    ],
     [
       "Предупреждение ведомства",
       "Главное управление региональной безопасности Московской области описывает схему с реальным поступлением денег и просьбой вернуть их на другой счёт. Ведомство рекомендует оформлять возврат через банк.",
@@ -346,6 +359,12 @@ const evidence = [
     ]
   ],
   [
+    [
+      "Предупреждение регулятора",
+      "SEC описывает использование дружеского или романтического доверия для вовлечения в поддельные инвестиции. Это основание учитывать последовательность событий как признак риска, а не статистика частоты для знакомств с личными встречами.",
+      "SEC — инвестиционное мошенничество через отношения",
+      "https://www.investor.gov/protect-your-investments/fraud/types-fraud/relationship-investment-scam"
+    ],
     [
       "Реальный случай",
       "В марте 2025 года E1 сообщило о жительнице Екатеринбурга, потерявшей около 2,5 млн рублей после знакомства с мужчиной, предложившим инвестиции. Это сообщение о случае, а не судебный приговор.",
@@ -487,15 +506,15 @@ function assess(points,match,miss,reject,check,overconfident,total){
 }
 function scoreTone(points,max){const f=points/max;if(f<.25)return ['#fb7185','rgba(251,113,133,.10)'];if(f<.55)return ['#fbbf24','rgba(251,191,36,.09)'];if(f<.8)return ['#a3e635','rgba(163,230,53,.08)'];return ['#86d9ae','rgba(134,217,174,.10)'];}
 function renderScore(points,max){const [color,tint]=scoreTone(points,max);$('results').style.setProperty('--result-color',color);$('results').style.setProperty('--result-tint',tint);const value=document.createElement('span');value.textContent=formatPoints(points);const maximum=document.createElement('span');maximum.className='score-max';maximum.textContent=`/ ${max}`;$('score').replaceChildren(value,maximum);const positive=Math.max(0,points);$('resultFill').style.width=`${positive/max*100}%`;$('resultMeter').setAttribute('aria-valuemax',max);$('resultMeter').setAttribute('aria-valuenow',positive);$('resultMeter').setAttribute('aria-valuetext',`${formatPoints(points)} из ${max}`);}
-function finish({save=true,origin='Результат'}={}){let match=0,miss=0,reject=0,check=0,overconfident=0;cases.forEach((c,i)=>{if(answers[i]===c[1])match++;if(c[1]==='A'&&answers[i]==='B')miss++;if(c[1]==='B'&&answers[i]==='A')reject++;if(answers[i]==='C'&&c[1]!=='C')check++;if(c[1]==='C'&&answers[i]!=='C')overconfident++});const points=cases.reduce((total,c,i)=>total+pointsFor(answers[i],c[1]),0);renderScore(points,cases.length*2);$('matchCount').textContent=`Правильных ответов: ${match} из ${cases.length}. Возможный диапазон: от −${cases.length} до +${cases.length*2}.`;const verdict=assess(points,match,miss,reject,check,overconfident,cases.length);$('verdictTitle').textContent=verdict.title;$('verdictText').textContent=verdict.description;$('verdictInsight').textContent=verdict.insight;$('stats').replaceChildren();for(const [n,label,kind] of [[miss,'Рискованные приняты за легальные','risk'],[reject,'Легальные модели отвергнуты','caution'],[check,'Неоправданная неопределённость','uncertain'],[overconfident,'Поспешные выводы в неоднозначных ситуациях','caution']]){const box=document.createElement('div');box.className='stat';box.dataset.kind=kind;box.dataset.active=String(n>0);const num=document.createElement('strong');num.textContent=n;const text=document.createElement('span');text.textContent=label;box.append(num,text);$('stats').append(box)}$('review').replaceChildren();summary=`Скам или нет?\nБаллы: ${formatPoints(points)} / ${cases.length*2}\nПравильных ответов: ${match}/${cases.length}\n\n${verdict.title}\n${verdict.description}${verdict.insight?`\n${verdict.insight}`:''}\n\nРискованные приняты за легальные: ${miss}\nЛегальные модели отвергнуты: ${reject}\nНеоправданная неопределённость: ${check}\nПоспешные выводы: ${overconfident}\n\n`;cases.forEach((c,i)=>{const box=document.createElement('article');box.className='review';const h=document.createElement('h3');h.textContent=`${i+1}. ${c[0]}`;const a=document.createElement('p');a.textContent=`Твой ответ: ${labels[answers[i]]} (${formatPoints(pointsFor(answers[i],c[1]))} балл.)`;a.className=answers[i]===c[1]?'good':answers[i]==='C'?'muted':'bad';const k=document.createElement('p');const bold=document.createElement('strong');bold.textContent=`Оценка по ключу: ${labels[c[1]]}`;k.append(bold);const p=document.createElement('p');p.textContent=c[2];box.append(h,a,k,p);const evidenceBox=document.createElement('div');evidenceBox.className='evidence';const heading=document.createElement('h4');heading.textContent='Примеры и источники';evidenceBox.append(heading);for(const [kind,description,title,url] of evidence[i]){const item=document.createElement('div');item.className='evidence-item';const tag=document.createElement('span');tag.className='evidence-kind';tag.textContent=kind;const detail=document.createElement('p');detail.textContent=description;const link=document.createElement('a');link.textContent=title+' ↗';link.href=url;link.target='_blank';link.rel='noopener noreferrer';item.append(tag,detail,link);evidenceBox.append(item)}box.append(evidenceBox);$('review').append(box);summary+=`${i+1}. ${labels[answers[i]]} (${formatPoints(pointsFor(answers[i],c[1]))})\n`});completeResult(save,origin);$('quiz').classList.add('hidden');$('results').classList.remove('hidden');$('resultTitle').focus({preventScroll:true});window.scrollTo(0,0)}
+function finish({save=true,origin='Результат'}={}){const version=TEST_VERSION;let match=0,miss=0,reject=0,check=0,overconfident=0;cases.forEach((c,i)=>{if(answers[i]===c[1])match++;if(c[1]==='A'&&answers[i]==='B')miss++;if(c[1]==='B'&&answers[i]==='A')reject++;if(answers[i]==='C'&&c[1]!=='C')check++;if(c[1]==='C'&&answers[i]!=='C')overconfident++});const points=cases.reduce((total,c,i)=>total+pointsFor(answers[i],c[1]),0);renderScore(points,cases.length*2);$('matchCount').textContent=`Правильных ответов: ${match} из ${cases.length}. Возможный диапазон: от −${cases.length} до +${cases.length*2}.`;const verdict=assess(points,match,miss,reject,check,overconfident,cases.length);$('verdictTitle').textContent=verdict.title;$('verdictText').textContent=verdict.description;$('verdictInsight').textContent=verdict.insight;$('stats').replaceChildren();for(const [n,label,kind] of [[miss,'Рискованные приняты за легальные','risk'],[reject,'Легальные модели отвергнуты','caution'],[check,'Неоправданная неопределённость','uncertain'],[overconfident,'Поспешные выводы в неоднозначных ситуациях','caution']]){const box=document.createElement('div');box.className='stat';box.dataset.kind=kind;box.dataset.active=String(n>0);const num=document.createElement('strong');num.textContent=n;const text=document.createElement('span');text.textContent=label;box.append(num,text);$('stats').append(box)}$('review').replaceChildren();summary=`Скам или нет? (ключ v${version})\nБаллы: ${formatPoints(points)} / ${cases.length*2}\nПравильных ответов: ${match}/${cases.length}\n\n${verdict.title}\n${verdict.description}${verdict.insight?`\n${verdict.insight}`:''}\n\nРискованные приняты за легальные: ${miss}\nЛегальные модели отвергнуты: ${reject}\nНеоправданная неопределённость: ${check}\nПоспешные выводы: ${overconfident}\n\n`;cases.forEach((c,i)=>{const box=document.createElement('article');box.className='review';const h=document.createElement('h3');h.textContent=`${i+1}. ${c[0]}`;const a=document.createElement('p');a.textContent=`Твой ответ: ${labels[answers[i]]} (${formatPoints(pointsFor(answers[i],c[1]))} балл.)`;a.className=answers[i]===c[1]?'good':answers[i]==='C'?'muted':'bad';const k=document.createElement('p');const bold=document.createElement('strong');bold.textContent=`Оценка риска по ключу v${version}: ${labels[c[1]]}`;k.append(bold);const p=document.createElement('p');p.textContent=c[2];box.append(h,a,k,p);const evidenceBox=document.createElement('div');evidenceBox.className='evidence';const heading=document.createElement('h4');heading.textContent='Примеры и источники';evidenceBox.append(heading);for(const [kind,description,title,url] of evidence[i]){const item=document.createElement('div');item.className='evidence-item';const tag=document.createElement('span');tag.className='evidence-kind';tag.textContent=kind;const detail=document.createElement('p');detail.textContent=description;const link=document.createElement('a');link.textContent=title+' ↗';link.href=url;link.target='_blank';link.rel='noopener noreferrer';item.append(tag,detail,link);evidenceBox.append(item)}box.append(evidenceBox);$('review').append(box);summary+=`${i+1}. ${labels[answers[i]]} (${formatPoints(pointsFor(answers[i],c[1]))})\n`});completeResult(save,`${origin} · ключ v${version}`);$('quiz').classList.add('hidden');$('results').classList.remove('hidden');$('resultTitle').focus({preventScroll:true});window.scrollTo(0,0)}
 $('restart').addEventListener('click',()=>{clearSharedAddress();$('savedPanel').classList.add('hidden');$('storageStatus').textContent='';index=0;answers=Array(cases.length).fill(null);$('results').classList.add('hidden');$('quiz').classList.remove('hidden');$('copyStatus').textContent='';for(const id of ['verdictTitle','verdictText','verdictInsight'])$(id).textContent='';summary='';render(true)});
 $('copy').addEventListener('click',async()=>{try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(summary);$('copyStatus').textContent='Текст результата скопирован в буфер обмена.'}catch{const t=document.createElement('textarea');t.value=summary;t.setAttribute('aria-label','Результат для копирования');t.style.width='100%';t.rows=8;$('copyStatus').replaceChildren(t);t.focus();t.select();try{if(document.execCommand('copy')){$('copyStatus').textContent='Текст результата скопирован в буфер обмена.';return}}catch{}$('copyStatus').prepend('Скопируй выделенный текст вручную.')}});
-const STORAGE_KEY='scam-test:last-result:v8';
+const STORAGE_KEY='scam-test:last-result:v9';
 let savedResult=null;
 const validAnswers=value=>Array.isArray(value)&&value.length===cases.length&&value.every(x=>Object.hasOwn(labels,x));
 function loadSaved(){
-  try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return;const value=JSON.parse(raw);
-    if(value.version===8&&validAnswers(value.answers)&&typeof value.completedAt==='string'&&Number.isFinite(Date.parse(value.completedAt))){savedResult=value;updateSavedPanel();}
+  try{const raw=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('scam-test:last-result:v8');if(!raw)return;const value=JSON.parse(raw);
+    if([8,TEST_VERSION].includes(value.version)&&validAnswers(value.answers)&&typeof value.completedAt==='string'&&Number.isFinite(Date.parse(value.completedAt))){savedResult=value;updateSavedPanel();if(value.version!==TEST_VERSION)$('storageStatus').textContent='Ключ теста обновлён. Прошлый результат будет пересчитан по сохранённым ответам, без повторного прохождения.';}
   }catch{$('storageStatus').textContent='Браузер не разрешил прочитать сохранённый результат. Тест можно пройти без сохранения.';}
 }
 function updateSavedPanel(){
@@ -503,11 +522,12 @@ function updateSavedPanel(){
   if(savedResult)$('savedDate').textContent='Последнее прохождение: '+new Date(savedResult.completedAt).toLocaleString('ru-RU');
 }
 function completeResult(save,origin){
+  $('storageStatus').textContent='';
   $('app').classList.remove('intro-screen');
   $('welcome').classList.add('hidden');
   $('resultOrigin').textContent=origin;$('copyStatus').textContent='';$('savedPanel').classList.add('hidden');
   if(!save)return;
-  const record={version:8,answers:[...answers],completedAt:new Date().toISOString()};
+  const record={version:TEST_VERSION,answers:[...answers],completedAt:new Date().toISOString()};
   savedResult=record;
   try{localStorage.setItem(STORAGE_KEY,JSON.stringify(record));$('storageStatus').textContent='Результат сохранён в этом браузере.';}
   catch{$('storageStatus').textContent='Не удалось сохранить результат в браузере. Скачай картинку, чтобы сохранить его.';}
@@ -518,13 +538,13 @@ function clearSharedAddress(){if(location.hash.startsWith('#result=')){try{histo
 function openSharedResult(){
   if(!location.hash.startsWith('#result='))return false;
   const encoded=location.hash.slice(8);
-  if(!/^v8-[ABC]{15}$/.test(encoded)){$('storageStatus').textContent='Ссылка на результат повреждена или относится к другой версии теста.';return false;}
+  if(!/^v[89]-[ABC]{15}$/.test(encoded)){$('storageStatus').textContent='Ссылка на результат повреждена или относится к другой версии теста.';return false;}
   const shared=encoded.slice(3).split('');if(!validAnswers(shared))return false;
   answers=shared;finish({save:false,origin:'Результат по ссылке'});return true;
 }
 $('shareLink').addEventListener('click',async()=>{
   if(location.protocol==='file:'){$('copyStatus').textContent='Ссылку можно скопировать после публикации сайта. Сейчас можно скачать картинку.';return;}
-  const url=new URL(location.href);url.hash='result=v8-'+answers.join('');
+  const url=new URL(location.href);url.hash='result=v'+TEST_VERSION+'-'+answers.join('');
   try{await navigator.clipboard.writeText(url.href);$('copyStatus').textContent='Ссылка на результат скопирована в буфер обмена.';}
   catch{const field=document.createElement('textarea');field.value=url.href;field.rows=3;field.style.width='100%';field.setAttribute('aria-label','Ссылка на результат');$('copyStatus').replaceChildren('Скопируй ссылку вручную: ',field);field.focus();field.select();}
 });
@@ -538,7 +558,7 @@ function resultImage(){
       if(line){lines.push({text:line,size,color,weight,y});y+=size*1.45;}}
     y+=gap;
   }
-  block('Скам или нет?',52,'#f4f2f5',750,18);
+  block(`Скам или нет? · ключ v${TEST_VERSION}`,52,'#f4f2f5',750,18);
   block($('score').textContent,92,$('results').style.getPropertyValue('--result-color'),750,12);
   block($('matchCount').textContent.split('. Возможный')[0],28,'#a5a1ae',400,34);
   block($('verdictTitle').textContent,38,'#f4f2f5',700,16);
