@@ -33,11 +33,20 @@ function boot({record,hash='',blocked=false,clipboardFail=false}={}){
  const restored=boot({record:oldRecord});assert.equal(restored.text('storageStatus'),'');await restored.click('previous');assert.equal(restored.text('score'),'41/ 45');assert(!restored.text('resultOrigin').includes('ключ'));assert(!restored.text('review').includes('ключ v'));assert.equal(restored.run('cases[0][1]'),'C');assert.deepEqual(Array.from(restored.run('answers')),oldRecord.answers);assert.equal(JSON.parse(restored.storage.get('scam-test:last-result:v8')).completedAt,oldRecord.completedAt);
  assert.equal(require('node:crypto').createHash('sha256').update(script.match(/const cases = ([\s\S]*?)const labels=/)[1].replace(/\r/g,'')).digest('hex'),'daf2e85e5afa65782cf7cb73aefad2017085a64652f6ac12484437da24e47028');
  assert(!/<script[^>]+src=|<link[^>]+href=/i.test(html));assert(!/\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/.test(script));
- const comment=app.run('assess(30,10,0,2,0,3,15).description');assert.match(comment,/за легальные не приняты/);assert.match(comment,/мошенничество: 2/);assert.match(comment,/однозначно: 3/);assert(!comment.includes('уловки'));
+ const profile=app.run('assess(30,10,0,2,0,3,15)');assert.match(profile.insight,/антискам-фильтр/);assert.match(profile.insight,/рискованные предложения не показались легальными/);assert.match(profile.insight,/«оба варианта правдоподобны»/);assert(!profile.insight.includes('прошла проверку'));
+ assert.match(app.run('assess(30,10,2,2,0,0,15).insight'),/часть рискованных предложений прошла проверку/);
+ assert.match(app.run('assess(30,10,2,0,3,0,15).insight'),/рискованных предложений показались легальными/);
+ assert(!app.run('assess(30,10,0,0,2,3,15).insight').includes('показались легальными'));
+
  const worst=boot();worst.run("answers=cases.map(c=>c[1]==='A'?'B':'A');finish()");assert.equal(worst.text('score'),'0/ 45');
  assert.equal(app.run('assess(45,15,0,0,0,0,15).title'),'А вы случайно не мошенник?');
  assert.equal(app.run('assess(39,13,0,0,0,0,15).title'),'Слишком хорошо, чтобы вас обмануть?');
- const firstReview=app.elements.get('review').children[0];assert.equal(firstReview.children.length,4);assert.equal(firstReview.children[3].tag,'details');assert.equal(firstReview.children[3].children[2].tag,'details');assert(!firstReview.children[3].open);assert(!firstReview.children[3].children[2].open);
+ const firstReview=app.elements.get('review').children[0];assert.equal(firstReview.children.length,4);assert.equal(firstReview.children[2].children.length,1);assert.equal(firstReview.children[0].children[1].textContent,'✓ Верно');assert.equal(firstReview.children[2].children[0].dataset.tone,'good');assert.equal(firstReview.children[3].tag,'details');assert.equal(firstReview.children[3].children[2].tag,'details');assert(!firstReview.children[3].open);assert(!firstReview.children[3].children[2].open);
+ const mixed=boot();mixed.run("answers=cases.map(c=>c[1]);for(const i of [0,1,2,3,12])answers[i]='A';finish({save:false})");assert.equal(mixed.text('score'),'30/ 45');
+ const cards=mixed.elements.get('stats').children;assert.deepEqual(cards.map(x=>x.children[0].textContent),['0','2','0','3']);assert.equal(cards[0].dataset.active,'false');assert.equal(cards[1].dataset.active,'true');assert.match(cards[3].children[1].textContent,/Один вариант вместо/);assert.deepEqual(cards[3].children[2].children.map(x=>x.href),['#review-1','#review-3','#review-13']);
+ const mixedReview=mixed.elements.get('review').children;assert.equal(mixedReview[0].id,'review-1');assert.equal(mixedReview[0].children[2].children.length,2);assert.equal(mixedReview[0].children[2].children[0].dataset.tone,'bad');assert.equal(mixedReview[0].children[2].children[1].dataset.tone,'good');assert.equal(mixedReview[4].children[2].children.length,1);
+ const uncertain=legacy.elements.get('review').children[5];assert.equal(uncertain.children[2].children[0].dataset.tone,'warn');
+ assert(!html.includes('Подробнее о результате'));assert(!html.includes('Уверенный ответ при нехватке данных'));assert(!html.includes('class="privacy-note"'));assert(!html.includes('ключ v'));assert(!html.includes('приватном режиме'));
  assert(!html.includes('id="shareLink"'));assert(!html.includes('id="copy"'));
  console.log('PASS: scoring, saved result, reload, image copy/download, share link, imported isolation, restart, corrupt/blocked storage, clipboard fallback, expected test content, no remote dependencies/requests.');
 })().catch(e=>{console.error(e);process.exitCode=1});

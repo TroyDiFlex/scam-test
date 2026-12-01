@@ -6,123 +6,67 @@
 <meta name="color-scheme" content="dark">
 <title>Скам или нет?</title>
 <style>
-
-:root{color-scheme:dark;--bg:#0e0e11;--card:#17171c;--ink:#f4f2f5;--muted:#a5a1ae;--line:#303037;--accent:#fb7185;--soft:#302027;--good:#86d9ae;--bad:#fda4af}
+:root{color-scheme:dark;--bg:#0e0e11;--card:#17171c;--ink:#f4f2f5;--muted:#aaa5b2;--line:#303037;--accent:#fb7185;--soft:#302027;--good:#86d9ae;--bad:#fda4af;--warn:#fbbf24}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#22171e 0%,transparent 480px),var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:720px;margin:0 auto;padding:56px 22px 64px}
-header{margin-bottom:28px}
-h1,h2,p{margin:0 0 16px}
-h1{font-size:clamp(36px,7vw,52px);line-height:1.08;letter-spacing:-2px;font-weight:780}
-h2{font-size:clamp(19px,3.7vw,23px);line-height:1.45;letter-spacing:-.35px;font-weight:650}
-.eyebrow{font-size:11px;font-weight:750;letter-spacing:1.6px;color:var(--accent);text-transform:uppercase;margin-bottom:12px}
-.muted{color:var(--muted)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,5vw,34px);box-shadow:0 12px 40px #0004}
-.top{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:12px;font-weight:600;font-variant-numeric:tabular-nums}
-.track{height:5px;background:#303038;border-radius:99px;overflow:hidden;margin-bottom:28px}
-.bar{height:100%;background:var(--accent);border-radius:99px;transition:width .25s ease}
-.options{display:grid;gap:10px;margin:26px 0}
-.option{display:flex;align-items:center;gap:13px;padding:15px 16px;border:1px solid var(--line);background:#1c1c22;border-radius:12px;cursor:pointer;min-height:58px;transition:background .16s,border-color .16s}
-.option:has(input:checked){border-color:var(--accent);background:var(--soft)}
-input{accent-color:var(--accent);width:18px;height:18px;flex-shrink:0;margin:0}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#22171e 0%,transparent 480px),var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:24px 20px 40px}
+h1,h2,h3,p{margin:0 0 12px}header{margin-bottom:16px}
+h1{font-size:clamp(30px,6vw,40px);line-height:1.1;letter-spacing:-1.3px;font-weight:720}
+h2{font-size:clamp(17px,3vw,20px);line-height:1.4;font-weight:600;letter-spacing:-.2px}
+.eyebrow{font-size:10px;font-weight:650;letter-spacing:1.2px;color:var(--accent);text-transform:uppercase;margin-bottom:8px}
+.muted{color:var(--muted)}.small{font-size:13px}.hidden{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,24px);box-shadow:0 12px 40px #0003}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:12px;color:var(--muted);margin-bottom:8px;font-variant-numeric:tabular-nums}
+.track{height:4px;background:#303038;border-radius:99px;overflow:hidden;margin-bottom:16px}.bar{height:100%;background:var(--accent);transition:width .2s}
+.options{display:grid;gap:8px;margin:16px 0}
+.option{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:14px;line-height:1.4;border:1px solid var(--line);background:#1c1c22;border-radius:12px;cursor:pointer;min-height:44px}
+.option:has(input:checked){border-color:var(--accent);background:var(--soft)}input{accent-color:var(--accent);width:16px;height:16px;flex-shrink:0;margin:0}
 .nav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
-button{font:inherit;font-weight:650;border:1px solid var(--line);border-radius:11px;padding:11px 20px;background:#222229;color:var(--ink);cursor:pointer;min-height:46px;transition:background .16s,border-color .16s,transform .16s}
-button.primary{background:var(--accent);border-color:var(--accent);color:#241016;min-width:124px}
-button:disabled{opacity:.4;cursor:not-allowed}
-@media(hover:hover){.option:hover{border-color:#64606b;background:#25242b}.option:has(input:checked):hover{border-color:var(--accent);background:var(--soft)}button:not(:disabled):hover{background:#303039;border-color:#59535e}button.primary:not(:disabled):hover{background:#fda4af;border-color:#fda4af}}
-button:not(:disabled):active{transform:translateY(1px)}
-button:focus-visible,.option:focus-within{outline:2px solid var(--accent);outline-offset:3px}
-#question:focus,#resultTitle:focus{outline:none}
-.score{font-size:clamp(42px,9vw,62px);line-height:1.05;font-weight:780;letter-spacing:-2.4px;margin:10px 0 16px;color:var(--accent);font-variant-numeric:tabular-nums}
-.verdict{margin:22px 0 18px;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.verdict h3{font-size:clamp(20px,4vw,25px);line-height:1.25;letter-spacing:-.4px;margin:0 0 10px;font-weight:720}.verdict p{margin:0;font-size:15px;color:#dedbe2}.verdict .insight{margin-top:14px;color:var(--muted);font-size:14px}.verdict .insight:empty{display:none}.scoring{margin:0 0 18px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#141419}.scoring h3{font-size:14px;margin:0 0 10px}.scoring-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;font-size:13px;color:var(--muted);padding:5px 0}.scoring-row strong{white-space:nowrap;font-variant-numeric:tabular-nums}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:24px 0}
-.stat{background:#1c1c22;border:1px solid var(--line);border-radius:12px;padding:14px}
-.stat strong{display:block;font-size:26px;font-variant-numeric:tabular-nums}
-.stat span{font-size:13px;color:var(--muted)}
-.review{padding:20px 0;border-top:1px solid var(--line)}
-.review h3{font-size:16px;margin:0 0 9px;font-weight:650}
-.review p{font-size:14px;margin:7px 0}
-.good{color:var(--good)}.bad{color:var(--bad)}.small{font-size:13px}
-.evidence{margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#141419}.evidence h4{font-size:13px;margin:0 0 12px;color:var(--ink)}.evidence-item+.evidence-item{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.evidence-kind{font-size:11px;font-weight:700;letter-spacing:.45px;text-transform:uppercase;color:var(--muted)}.evidence-item p{font-size:13px;color:#c8c4ce;margin:5px 0 7px}.evidence a{color:var(--accent);font-size:13px;text-underline-offset:3px;overflow-wrap:anywhere}.evidence a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.foot{margin-top:20px;color:var(--muted);font-size:12px}
-.hidden{display:none!important}
-textarea{background:#111115;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
-@media(max-width:480px){main{padding:30px 15px 40px}header{margin-bottom:22px}.card{border-radius:18px}.stats{grid-template-columns:1fr}.stat{display:flex;align-items:center;gap:12px}.nav button{flex:1}.option{padding:13px}.score{letter-spacing:-1.6px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-
-/* Result accents are scoped to the results screen. */
-#results{--result-color:#fbbf24;--result-tint:rgba(251,191,36,.09)}
-.result-overview{border:1px solid var(--line);border-radius:16px;padding:clamp(18px,4vw,26px);background:linear-gradient(135deg,var(--result-tint),transparent 70%),#141419;margin:16px 0 0}
-.result-overview .score{color:var(--result-color);margin:4px 0 14px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.score .score-max{color:var(--muted);font-size:.48em;font-weight:550;letter-spacing:-.5px}
-.result-overview .muted{margin:10px 0 0;font-size:13px}
-.result-meter{height:7px;background:#303038;border-radius:99px;overflow:hidden}
-.result-meter>span{display:block;height:100%;background:var(--result-color);border-radius:99px}
-#results .verdict h3{color:var(--result-color)}
-.stat[data-active="true"][data-kind="risk"] strong{color:#fb7185}
-.stat[data-active="true"][data-kind="caution"] strong{color:#fbbf24}
-.stat[data-active="true"][data-kind="uncertain"] strong{color:#93c5fd}
-.stat[data-active="false"] strong{color:var(--good)}
-/* Compact layout keeps the question and controls closer together. */
-body{font-size:15px;line-height:1.5}
-main{max-width:760px;padding:24px 20px 36px}
-header{margin-bottom:16px}
-h1,h2,p{margin-bottom:12px}
-h1{font-size:clamp(30px,6vw,40px);line-height:1.1;letter-spacing:-1.3px}
-h2{font-size:clamp(17px,3vw,20px);line-height:1.4}
-header>.muted{font-size:14px;margin-bottom:0}
-.eyebrow{font-size:10px;letter-spacing:1.2px;margin-bottom:8px}
-.card{border-radius:18px;padding:clamp(16px,3vw,24px)}
-.top{font-size:12px;margin-bottom:8px}
-.track{height:4px;margin-bottom:16px}
-.options{gap:8px;margin:16px 0}
-.option{gap:10px;padding:10px 12px;font-size:14px;line-height:1.4;min-height:44px}
-input{width:16px;height:16px}
-button{font-size:14px;padding:9px 16px;min-height:44px}
-#storageStatus:empty{display:none}
-@media(max-width:480px){
-  main{padding:14px 12px 24px}
-  header{margin-bottom:12px}
-  header>.muted{font-size:13px}
-  h1{font-size:30px;margin-bottom:8px}
-  .card{border-radius:16px;padding:16px}
-  #question{font-size:16px;line-height:1.4;letter-spacing:-.15px}
-  .options{margin:14px 0}
-}
-/* The introduction is centered independently of the compact question layout. */
+button{font:inherit;font-size:14px;font-weight:550;border:1px solid var(--line);border-radius:11px;padding:9px 16px;background:#222229;color:var(--ink);cursor:pointer;min-height:44px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#241016;min-width:124px}button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,.option:focus-within,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#question:focus,#resultTitle:focus{outline:none}#storageStatus:empty,#copyStatus:empty{display:none}
 main.intro-screen{min-height:100vh;min-height:100svh;max-width:600px;width:100%;padding:32px 20px;display:flex;flex-direction:column;justify-content:center}
-.intro-screen header{text-align:center;margin-bottom:22px}
-.intro-screen h1{font-size:clamp(32px,6vw,42px);margin-bottom:0}
-#welcome{text-align:center;padding:28px}
-#welcome .welcome-description{max-width:44ch;margin:0 auto 24px;font-size:16px;line-height:1.6;color:#dedbe2}
+.intro-screen header{text-align:center;margin-bottom:22px}.intro-screen h1{font-size:clamp(32px,6vw,42px);margin-bottom:0}
+#welcome{text-align:center;padding:28px}#welcome .welcome-description{max-width:44ch;margin:0 auto 24px;font-size:16px;line-height:1.6;color:#dedbe2}
 #start{display:block;min-width:200px;min-height:50px;margin:0 auto;padding:12px 28px;font-size:16px}
-#welcome .privacy-note{max-width:48ch;margin:20px auto 0;font-size:11px;line-height:1.5;color:#918b98}
-.intro-screen #savedPanel{text-align:center;padding:14px 20px}
-.intro-screen #savedDate{margin-bottom:8px}
-@media(max-width:480px){
-  main.intro-screen{padding:24px 16px}
-  .intro-screen header{margin-bottom:18px}
-  #welcome{padding:22px 20px}
-  #welcome .welcome-description{font-size:15px;margin-bottom:22px}
-  #start{width:100%;min-width:0;min-height:50px}
-  #welcome .privacy-note{margin-top:16px}
-  .intro-screen #previous{width:100%}
-}
-#resultActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#resultActions #restart{grid-column:1/-1;justify-self:center;margin-top:4px}
-@media(max-width:480px){#resultActions{grid-template-columns:1fr}}
-details>summary{cursor:pointer;color:var(--ink);font-size:14px;font-weight:600;padding:10px 0}
-details>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.result-details{border-top:1px solid var(--line);margin-bottom:18px}
-.explanation{margin-top:8px}
-.evidence>summary{padding:0}
-.evidence[open]>summary{margin-bottom:14px}
-.evidence-item:first-of-type{margin-top:10px}
-#stats .stat strong{color:var(--ink)}
-#verdictInsight:empty{display:none}
+
+.intro-screen #savedPanel{text-align:center;padding:14px 20px}.intro-screen #savedDate{margin-bottom:8px}
+#results{--result-color:#fbbf24;--result-tint:rgba(251,191,36,.09)}
+.result-overview{border:1px solid var(--line);border-radius:14px;padding:20px;background:linear-gradient(135deg,var(--result-tint),transparent 75%),#141419;margin:16px 0 0}
+.score{display:flex;align-items:baseline;gap:10px;color:var(--result-color);font-size:clamp(42px,8vw,56px);line-height:1.1;font-weight:650;letter-spacing:-1.5px;margin-bottom:14px;font-variant-numeric:tabular-nums}
+.score-max{color:var(--muted);font-size:.48em;font-weight:450;letter-spacing:-.5px}
+.result-meter{height:6px;background:#303038;border-radius:99px;overflow:hidden}.result-meter>span{display:block;height:100%;background:var(--result-color);border-radius:99px}
+.result-overview .muted{margin:10px 0 0;font-size:13px}
+.verdict{padding:22px 0 20px}.verdict h3{color:var(--result-color);font-size:clamp(20px,4vw,24px);font-weight:600;line-height:1.3;letter-spacing:-.3px;margin-bottom:10px}
+.verdict p{font-size:14px;color:#dedbe2;line-height:1.65;margin:0}.verdict .insight{margin-top:10px;color:var(--muted)}.verdict .insight:empty{display:none}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.stat{min-width:0;padding:15px 16px;border:1px solid var(--line);border-radius:12px;background:#1b1b21}
+.stat strong{display:block;font-size:26px;line-height:1.2;font-weight:600;margin-bottom:7px;font-variant-numeric:tabular-nums}
+.stat>span{display:block;font-size:13px;line-height:1.5;color:#d3ced9}
+.stat[data-active="false"] strong{color:var(--good)}.stat[data-active="true"] strong{color:var(--warn)}.stat[data-kind="risk"][data-active="true"] strong{color:var(--bad)}
+.stat-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.stat-links a{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:30px;padding:3px 8px;border:1px solid var(--line);border-radius:7px;color:var(--muted);font-size:12px;text-decoration:none}
+#resultActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:22px}#resultActions #restart{grid-column:1/-1;justify-self:center;margin-top:2px}
+.scoring{padding:16px 0 22px;border-top:1px solid var(--line)}.scoring h3{font-size:13px;font-weight:550;margin-bottom:10px}.scoring-rules{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.scoring-rules strong{font-weight:550;margin-right:5px}.good{color:var(--good)}.bad{color:var(--bad)}
+#review{display:grid;gap:14px;margin-top:16px}.review{padding:18px;border:1px solid var(--line);border-radius:14px;background:#141419;scroll-margin-top:20px}.review:target{border-color:var(--accent)}
+.review-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;color:var(--muted);font-size:11px;letter-spacing:.4px}
+.review-state{padding:3px 8px;border-radius:6px;letter-spacing:0}.review-state[data-tone="good"]{color:var(--good);background:#86d9ae12}.review-state[data-tone="bad"]{color:var(--bad);background:#fda4af12}.review-state[data-tone="warn"]{color:var(--warn);background:#fbbf2412}
+.review h3{font-size:15px;line-height:1.6;font-weight:500;letter-spacing:0;margin-bottom:16px}
+.answer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.answer-grid.single{grid-template-columns:1fr}
+.answer-box{padding:11px 13px;border-radius:9px;border:1px solid var(--line);border-left:3px solid var(--line);background:#1c1c22;min-width:0}
+.answer-box[data-tone="good"]{border-left-color:var(--good);background:#86d9ae08}.answer-box[data-tone="bad"]{border-left-color:var(--bad);background:#fda4af08}.answer-box[data-tone="warn"]{border-left-color:var(--warn);background:#fbbf2408}
+.answer-label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}.answer-box p{font-size:13px;font-weight:450;line-height:1.5;margin:0}
+.explanation{margin-top:10px}.explanation>summary,.evidence>summary{cursor:pointer;font-size:13px;font-weight:450;color:var(--muted);padding:10px 0;min-height:40px}.explanation[open]>summary{color:var(--ink)}.explanation>p{font-size:13px;line-height:1.65;color:#d3ced9;margin:6px 0 12px}
+.evidence{margin-top:10px;border-top:1px solid var(--line)}.evidence-item{padding:12px 0}.evidence-item+.evidence-item{border-top:1px solid var(--line)}.evidence-kind{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}.evidence-item p{font-size:12px;line-height:1.6;color:#c8c4ce;margin:5px 0 7px}.evidence a{font-size:12px;line-height:1.5;color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}
+@media(hover:hover){.option:hover{border-color:#64606b}button:not(:disabled):hover{border-color:#77606a;background:#303039}button.primary:not(:disabled):hover{background:#fda4af}.stat-links a:hover{color:var(--ink);border-color:#77606a}}
+@media(max-width:480px){main{padding:14px 12px 28px}header{margin-bottom:12px}h1{font-size:30px;margin-bottom:8px}.card{border-radius:16px;padding:16px}#question{font-size:16px;line-height:1.4;font-weight:550}.options{margin:14px 0}.nav button{flex:1}#quiz .nav{display:grid;grid-template-columns:80px minmax(0,1fr)}main.intro-screen{padding:24px 16px}.intro-screen header{margin-bottom:18px}#welcome{padding:22px 20px}#welcome .welcome-description{font-size:15px;margin-bottom:22px}#start,.intro-screen #previous{width:100%;min-width:0}#resultActions{grid-template-columns:1fr}.result-overview{padding:16px}.stat{padding:13px 12px}.stat>span{font-size:12px}.review{padding:14px}.answer-grid{grid-template-columns:1fr}.review h3{font-size:14px}.scoring-rules{display:grid;grid-template-columns:1fr 1fr;gap:8px}.verdict{padding:20px 0}.score{font-size:46px}}
+@media(max-width:340px){.stats{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body><main id="app" class="intro-screen">
 <header><p class="eyebrow">Практический тест · 15 ситуаций</p><h1>Скам или нет?</h1></header>
-<section class="card" id="welcome" aria-label="Начало теста"><p class="welcome-description">Проверь, насколько хорошо ты распознаёшь мошеннические схемы и отличаешь их от реальных предложений.</p><button class="primary" id="start">Начать тест</button><p class="privacy-note">Ответы и результаты никуда не отправляются и сохраняются только в этом браузере. В приватном режиме или после очистки данных они могут&nbsp;исчезнуть.</p></section>
+<section class="card" id="welcome" aria-label="Начало теста"><p class="welcome-description">Проверь, насколько хорошо ты распознаёшь мошеннические схемы и отличаешь их от реальных предложений.</p><button class="primary" id="start">Начать тест</button></section>
 <div id="savedPanel" class="card hidden" style="margin:12px 0"><p id="savedDate" class="small muted"></p><button id="previous">Показать прошлый результат</button></div>
 <p id="storageStatus" class="small muted" role="status"></p>
 <section class="card hidden" id="quiz" aria-label="Тест">
@@ -130,7 +74,15 @@ details>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px
 <h2 id="question" tabindex="-1"></h2><div class="options" id="options" role="radiogroup" aria-labelledby="question"></div>
 <div class="nav"><button id="back">Назад</button><button class="primary" id="next" disabled>Далее</button></div>
 </section>
-<section class="card hidden" id="results" aria-label="Результаты"><p class="eyebrow" id="resultOrigin">Результат</p><h2 id="resultTitle" tabindex="-1">Набранные баллы</h2><div class="result-overview"><div class="score" id="score"></div><div class="result-meter" id="resultMeter" role="meter" aria-label="Баллы относительно максимума" aria-valuemin="0" aria-valuemax="45" aria-valuenow="0"><span id="resultFill"></span></div><p class="muted" id="matchCount"></p></div><div class="verdict" aria-label="Комментарий к результату"><h3 id="verdictTitle"></h3><p id="verdictText"></p></div><details class="result-details"><summary>Подробнее о результате</summary><p class="insight muted" id="verdictInsight"></p><div class="stats" id="stats"></div><div class="scoring"><h3>Как начисляются баллы</h3><div class="scoring-row"><span>Стартовые баллы</span><strong>15</strong></div><div class="scoring-row"><span>Верная оценка риска по условию</span><strong class="good">+2</strong></div><div class="scoring-row"><span>Неправильная оценка</span><strong class="bad">−1</strong></div><div class="scoring-row"><span>Неоправданный выбор «Оба варианта правдоподобны»</span><strong>0</strong></div></div></details><div class="nav" id="resultActions" style="margin-bottom:24px"><button id="copyImage">Скопировать картинку с результатом</button><button id="downloadImage">Скачать картинку с результатом</button><button id="restart">Пройти заново</button></div><p id="copyStatus" class="small muted" role="status"></p><h2>Разбор ответов</h2><div id="review"></div></section>
+<section class="card hidden" id="results" aria-label="Результаты">
+<p class="eyebrow" id="resultOrigin">Результат</p><h2 id="resultTitle" tabindex="-1">Набранные баллы</h2>
+<div class="result-overview"><div class="score" id="score"></div><div class="result-meter" id="resultMeter" role="meter" aria-label="Баллы относительно максимума" aria-valuemin="0" aria-valuemax="45" aria-valuenow="0"><span id="resultFill"></span></div><p class="muted" id="matchCount"></p></div>
+<div class="verdict" aria-label="Комментарий к результату"><h3 id="verdictTitle"></h3><p id="verdictText"></p><p class="insight" id="verdictInsight"></p></div>
+<div class="stats" id="stats" aria-label="Что получилось и где были ошибки"></div>
+<div class="nav" id="resultActions"><button id="copyImage">Скопировать картинку с результатом</button><button id="downloadImage">Скачать картинку с результатом</button><button id="restart">Пройти заново</button></div><p id="copyStatus" class="small muted" role="status"></p>
+<div class="scoring"><h3>Как начисляются баллы</h3><div class="scoring-rules"><span><strong>15</strong>на старте</span><span><strong class="good">+2</strong>верный ответ</span><span><strong class="bad">−1</strong>неверный ответ</span><span><strong>0</strong>лишняя неопределённость</span></div></div>
+<h2>Разбор ответов</h2><div id="review"></div></section>
+
 <noscript>Для прохождения теста необходимо включить JavaScript в браузере.</noscript>
 </main>
 <script>
@@ -498,19 +450,23 @@ $('back').addEventListener('click',()=>{if(index>0){index--;render(true)}});$('n
 const pointsFor=(answer,key)=>answer===key?2:answer==='C'?0:-1;
 function assess(points,match,miss,reject,check,overconfident,total){
   const fraction=(points-total)/(total*2);
-  let title;
-  if(match===total)title='А вы случайно не мошенник?';
-  else if(fraction>=.8)title='Слишком хорошо, чтобы вас обмануть?';
-  else if(fraction>=.55)title='Радар работает';
-  else if(fraction>=.25)title='Есть куда расти';
-  else title='Радару нужна настройка';
-  if(match===total)return {title,description:'Все ситуации оценены верно.',insight:''};
-  const facts=[];
-  facts.push(miss===0?'Рискованные предложения за легальные не приняты.':`Рискованные предложения приняты за легальные: ${miss}.`);
-  if(reject>0)facts.push(`Легальные предложения отмечены как мошенничество: ${reject}.`);
-  if(check>0)facts.push(`Ответ «Оба варианта правдоподобны» выбран при явных признаках: ${check}.`);
-  if(overconfident>0)facts.push(`Вопросы с нехваткой данных оценены однозначно: ${overconfident}.`);
-  return {title,description:facts.join(' '),insight:''};
+  let title,description,insight='';
+  if(match===total)return {title:'А вы случайно не мошенник?',description:'Ни одной ошибки! Мошенникам придётся поискать кого-нибудь попроще.',insight:''};
+  if(fraction>=.8){title='Слишком хорошо, чтобы вас обмануть?';description='Радар работает отлично. Если у схемы есть подвох, у неё с тобой проблемы.';}
+  else if(fraction>=.55){title='Радар работает';description='Большинство ситуаций ты оценил верно. До встроенного детектора подвоха осталось несколько настроек.';}
+  else if(fraction>=.25){title='Есть куда расти';description='Радар уже на месте. Осталось настроить, на что пищать, а что спокойно пропускать.';}
+  else{title='Радару нужна настройка';description='Этот раунд оказался непростым. Хорошо, что здесь можно потерять только баллы.';}
+  const notes=[];
+  if(miss===0&&reject>=2)notes.push('Твой внутренний антискам-фильтр работает даже слишком активно: рискованные предложения не показались легальными, зато под подозрение попали и обычные предложения.');
+  else if(miss>=2&&reject>=2)notes.push('Фильтр иногда работает наоборот: часть рискованных предложений прошла проверку, а часть легальных оказалась под подозрением.');
+  else if(miss>=2)notes.push('Несколько рискованных предложений показались легальными. Убедительная история иногда получает у твоего фильтра слишком большой кредит доверия.');
+  else if(reject>=2)notes.push('Несколько легальных предложений попали под подозрение. Осторожность полезна, но фильтр иногда захватывает лишнее.');
+  else if(miss===1)notes.push('Одно рискованное предложение показалось легальным. В разборе видно, на какой детали сработала ловушка.');
+  else if(reject===1)notes.push('Одно легальное предложение показалось мошенничеством. Фильтр сработал с запасом.');
+  if(overconfident>0)notes.push('В отдельных вопросах ты выбрал «мошенничество» или «легальное», а в разборе верен ответ «оба варианта правдоподобны». Номера этих вопросов указаны ниже.');
+  if(check>0&&notes.length<2)notes.push('Иногда ты выбирал «оба варианта правдоподобны» там, где признаки позволяли сделать более определённый вывод.');
+  insight=notes.slice(0,2).join(' ');
+  return {title,description,insight};
 }
 
 function scoreTone(points,max){const f=(points-max/3)/(max*2/3);if(f<.25)return ['#fb7185','rgba(251,113,133,.10)'];if(f<.55)return ['#fbbf24','rgba(251,191,36,.09)'];if(f<.8)return ['#a3e635','rgba(163,230,53,.08)'];return ['#86d9ae','rgba(134,217,174,.10)'];}
@@ -530,23 +486,41 @@ function finish({save=true,origin='Результат'}={}){
   const verdict=assess(points,match,miss,reject,check,overconfident,cases.length);
   $('verdictTitle').textContent=verdict.title;$('verdictText').textContent=verdict.description;$('verdictInsight').textContent=verdict.insight;
   $('stats').replaceChildren();
-  for(const [n,label] of [[miss,'Рискованные приняты за легальные'],[reject,'Легальные приняты за мошеннические'],[check,'Неопределённость при явных признаках'],[overconfident,'Уверенный ответ при нехватке данных']]){
-    const box=document.createElement('div');box.className='stat';
-    const num=document.createElement('strong');num.textContent=n;
-    const text=document.createElement('span');text.textContent=label;
-    box.append(num,text);$('stats').append(box);
+  const groups=[
+    ['Рискованные приняты за легальные','risk',(answer,key)=>key==='A'&&answer==='B'],
+    ['Легальные приняты за мошеннические','caution',(answer,key)=>key==='B'&&answer==='A'],
+    ['Неопределённость при явных признаках','caution',(answer,key)=>answer==='C'&&key!=='C'],
+    ['Один вариант вместо «оба правдоподобны»','caution',(answer,key)=>key==='C'&&answer!=='C']
+  ];
+  for(const [label,kind,predicate] of groups){
+    const questions=cases.flatMap((c,i)=>predicate(answers[i],c[1])?[i+1]:[]);
+    const box=document.createElement('div');box.className='stat';box.dataset.kind=kind;box.dataset.active=String(questions.length>0);
+    const num=document.createElement('strong');num.textContent=questions.length;
+    const text=document.createElement('span');text.textContent=label;box.append(num,text);
+    if(questions.length){
+      const links=document.createElement('div');links.className='stat-links';
+      for(const n of questions){const link=document.createElement('a');link.href='#review-'+n;link.textContent='№'+n;link.setAttribute('aria-label','Перейти к вопросу '+n);links.append(link);}
+      box.append(links);
+    }
+    $('stats').append(box);
   }
   $('review').replaceChildren();
   cases.forEach((c,i)=>{
-    const box=document.createElement('article');box.className='review';
-    const h=document.createElement('h3');h.textContent=`${i+1}. ${c[0]}`;
-    const answer=document.createElement('p');answer.textContent=`Твой ответ: ${labels[answers[i]]}`;
-    const correct=document.createElement('p');correct.textContent=`Правильный ответ: ${labels[c[1]]}`;
+    const box=document.createElement('article');box.className='review';box.id='review-'+(i+1);
+    const matched=answers[i]===c[1],tone=matched?'good':answers[i]==='C'?'warn':'bad';
+    const meta=document.createElement('div');meta.className='review-meta';
+    const number=document.createElement('span');number.textContent='ВОПРОС '+(i+1);
+    const state=document.createElement('span');state.className='review-state';state.dataset.tone=tone;state.textContent=matched?'✓ Верно':answers[i]==='C'?'Неопределённость':'Ответ не совпал';meta.append(number,state);
+    const h=document.createElement('h3');h.textContent=c[0];
+    const answerGrid=document.createElement('div');answerGrid.className=matched?'answer-grid single':'answer-grid';
+    function answerBox(label,value,color){const panel=document.createElement('div');panel.className='answer-box';panel.dataset.tone=color;const caption=document.createElement('span');caption.className='answer-label';caption.textContent=label;const valueText=document.createElement('p');valueText.textContent=value;panel.append(caption,valueText);return panel;}
+    answerGrid.append(answerBox('Твой ответ',labels[answers[i]],tone));
+    if(!matched)answerGrid.append(answerBox('Правильный ответ',labels[c[1]],'good'));
     const explanation=document.createElement('details');explanation.className='explanation';
     const heading=document.createElement('summary');heading.textContent='Пояснение';
     const text=document.createElement('p');text.textContent=c[2];
     const examples=document.createElement('details');examples.className='evidence';
-    const examplesHeading=document.createElement('summary');examplesHeading.textContent='Примеры реальных случаев';examples.append(examplesHeading);
+    const examplesHeading=document.createElement('summary');examplesHeading.textContent='Примеры и источники';examples.append(examplesHeading);
     for(const [kind,description,title,url] of evidence[i]){
       const item=document.createElement('div');item.className='evidence-item';
       const tag=document.createElement('span');tag.className='evidence-kind';tag.textContent=kind;
@@ -554,7 +528,7 @@ function finish({save=true,origin='Результат'}={}){
       const link=document.createElement('a');link.textContent=title+' ↗';link.href=url;link.target='_blank';link.rel='noopener noreferrer';
       item.append(tag,detail,link);examples.append(item);
     }
-    explanation.append(heading,text,examples);box.append(h,answer,correct,explanation);$('review').append(box);
+    explanation.append(heading,text,examples);box.append(meta,h,answerGrid,explanation);$('review').append(box);
   });
   for(const detail of document.querySelectorAll('#results details'))detail.open=false;
   completeResult(save,origin);$('quiz').classList.add('hidden');$('results').classList.remove('hidden');$('resultTitle').focus({preventScroll:true});window.scrollTo(0,0);
@@ -611,7 +585,6 @@ function resultImage(){
   block($('verdictText').textContent,29,'#dedbe2',400,22);
   if($('verdictInsight').textContent)block($('verdictInsight').textContent,27,'#a5a1ae',400,28);
   for(const stat of $('stats').children)block(stat.querySelector('strong').textContent+' - '+stat.querySelector('span').textContent,25,'#dedbe2',400,8);
-  block('Учебная оценка по 15 ситуациям. Подробный разбор и источники - в тесте.',23,'#a5a1ae',400,8);
   if(location.protocol!=='file:')block(location.origin+location.pathname,22,'#fb7185',400,0);
   canvas.width=width;canvas.height=Math.ceil(y+pad);ctx.fillStyle='#141419';ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.fillStyle='#fb7185';ctx.fillRect(0,0,width,8);ctx.textBaseline='top';
