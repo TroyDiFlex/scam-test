@@ -40,10 +40,10 @@ main.intro-screen{min-height:100vh;min-height:100svh;max-width:600px;width:100%;
 .result-overview .muted{margin:10px 0 0;font-size:13px}
 .verdict{padding:22px 0 20px}.verdict h3{color:var(--result-color);font-size:clamp(20px,4vw,24px);font-weight:600;line-height:1.3;letter-spacing:-.3px;margin-bottom:10px}
 .verdict p{font-size:14px;color:#dedbe2;line-height:1.65;margin:0}.verdict .insight{margin-top:10px;color:var(--muted)}.verdict .insight:empty{display:none}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:22px}
-.stat{min-width:0;padding:15px 16px;border:1px solid var(--line);border-radius:12px;background:#1b1b21}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:10px;margin-bottom:22px}
+.stat{display:flex;flex-direction:column;min-width:0;padding:15px 16px;border:1px solid var(--line);border-radius:12px;background:#1b1b21}
 .stat strong{display:block;font-size:26px;line-height:1.2;font-weight:600;margin-bottom:7px;font-variant-numeric:tabular-nums}
-.stat>span{display:block;font-size:13px;line-height:1.5;color:#d3ced9}
+.stat>span{display:block;flex:1;font-size:13px;line-height:1.5;color:#d3ced9}
 .stat[data-active="false"] strong{color:var(--good)}.stat[data-active="true"] strong{color:var(--warn)}.stat[data-kind="risk"][data-active="true"] strong{color:var(--bad)}
 .stat-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.stat-links a{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:30px;padding:3px 8px;border:1px solid var(--line);border-radius:7px;color:var(--muted);font-size:12px;text-decoration:none}
 #resultActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:22px}#resultActions #restart{grid-column:1/-1;justify-self:center;margin-top:2px}
@@ -69,6 +69,15 @@ main.intro-screen{min-height:100vh;min-height:100svh;max-width:600px;width:100%;
 .scoring-table tbody td{font-size:14px}.scoring-table [data-tone="good"]{color:var(--good)}.scoring-table [data-tone="bad"]{color:var(--bad)}.scoring-table [data-tone="warn"]{color:var(--warn)}
 .stat[data-kind="neutral"][data-active="true"] strong{color:var(--muted)}
 .scoring-start{font-size:12px;color:var(--muted);margin:0 0 10px}
+.results-screen>header{display:none}
+.result-details{margin-top:14px;box-shadow:none}.result-details>h2{margin-bottom:16px}
+.share-button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:340px;margin:0 auto;min-height:48px;font-size:15px;font-weight:600}
+.share-button svg{flex-shrink:0}.result-secondary{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:8px}
+.result-secondary a,.result-secondary button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;font-size:13px;color:var(--muted);border:0;background:none;padding:8px 0;text-decoration:none;font-weight:450}
+.result-actions #copyStatus{text-align:center;margin:8px 0 0}.share-link-input{display:block;width:100%;margin-top:8px;padding:10px;color:var(--ink);background:#111115;border:1px solid var(--line);border-radius:8px;font:inherit}
+.stat-links a{color:#e0dbe4;border-color:#4b4550;background:#27262e;min-height:34px;min-width:36px}
+#reviewHeading{scroll-margin-top:18px}
+@media(max-width:480px){.results-screen{padding-top:12px}.result-summary{padding:16px}.result-summary #resultTitle{font-size:18px;margin-bottom:10px}.result-summary .result-overview{margin-top:10px;padding:14px}.result-summary .score{font-size:44px;margin-bottom:10px}.result-summary .result-overview .muted{font-size:12px;margin-top:8px}.result-summary .verdict{padding:16px 0}.result-summary .verdict h3{font-size:19px;line-height:1.3;margin-bottom:8px}.result-summary .verdict p{font-size:13px;line-height:1.5}.share-button{max-width:none;min-height:46px;font-size:14px}.result-secondary{gap:26px;margin-top:5px}.result-secondary a,.result-secondary button{font-size:12px;min-height:40px}.result-details{margin-top:12px}}
 </style>
 </head>
 <body><main id="app" class="intro-screen">
@@ -81,14 +90,16 @@ main.intro-screen{min-height:100vh;min-height:100svh;max-width:600px;width:100%;
 <h2 id="question" tabindex="-1"></h2><div class="options" id="options" role="radiogroup" aria-labelledby="question"></div>
 <div class="nav"><button id="back">Назад</button><button class="primary" id="next" disabled>Далее</button></div>
 </section>
-<section class="card hidden" id="results" aria-label="Результаты">
-<p class="eyebrow" id="resultOrigin">Результат</p><h2 id="resultTitle" tabindex="-1">Набранные баллы</h2>
+<section class="hidden" id="results" aria-label="Результаты">
+<div class="card result-summary" id="resultSummary">
+<p class="eyebrow" id="resultOrigin">Результат</p><h2 id="resultTitle" tabindex="-1">Скам или нет?</h2>
 <div class="result-overview"><div class="score" id="score"></div><div class="result-meter" id="resultMeter" role="meter" aria-label="Баллы относительно максимума" aria-valuemin="0" aria-valuemax="69" aria-valuenow="0"><span id="resultFill"></span></div><p class="muted" id="matchCount"></p></div>
 <div class="verdict" aria-label="Комментарий к результату"><h3 id="verdictTitle"></h3><p id="verdictText"></p><p class="insight" id="verdictInsight"></p></div>
-<div class="stats" id="stats" aria-label="Что получилось и где были ошибки"></div>
-<div class="nav" id="resultActions"><button id="copyImage">Скопировать картинку с результатом</button><button id="downloadImage">Скачать картинку с результатом</button><button id="restart">Пройти заново</button></div><p id="copyStatus" class="small muted" role="status"></p>
+<div class="result-actions"><button id="shareResults" class="primary share-button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M5 12v8h14v-8"/></svg><span>Поделиться результатом</span></button><p id="copyStatus" class="small muted" role="status"></p><div class="result-secondary"><a href="#reviewHeading">Разбор ответов ↓</a><button id="restart">Пройти ещё раз</button></div></div>
+</div>
+<div class="card result-details"><h2>Подробности результата</h2><div class="stats" id="stats" aria-label="Сочетания ответов"></div>
 <div class="scoring"><h3>Как начисляются баллы</h3><p class="scoring-start" id="startingPoints"></p><table class="scoring-table" id="scoringTable"></table></div>
-<h2>Разбор ответов</h2><div id="review"></div></section>
+<h2 id="reviewHeading">Разбор ответов</h2><div id="review"></div></div></section>
 
 <noscript>Для прохождения теста необходимо включить JavaScript в браузере.</noscript>
 </main>
@@ -493,47 +504,137 @@ function analyseAnswers(given){
   result.score=result.points+START_POINTS;
   return result;
 }
+const VERDICT_COPY={
+  "perfect": [
+    "А вы случайно не мошенник?",
+    "Все схемы узнал, обычные предложения не обидел, в спорных случаях не гадал. Подозрительно безупречно."
+  ],
+  "always-scam": [
+    "Мошенникам отказано. Остальным тоже",
+    "С таким подходом вместе с мошенником можно заблокировать банк, работодателя и скидку на ноутбук."
+  ],
+  "always-legit": [
+    "Одобрено. Вообще всё",
+    "Все предложения получили зелёный свет. Мошенникам бы понравился такой короткий собеседовательный процесс."
+  ],
+  "always-both": [
+    "«Не всё так однозначно» - твой девиз",
+    "На каждый вопрос нашлось «смотря как посмотреть». Ещё немного - и даже слово «мошенничество» попросит дополнительных доказательств."
+  ],
+  "single-miss": [
+    "Почти идеально. Одна схема прошла",
+    "Остальные ситуации ты оценил точно. Но одному подозрительному предложению всё-таки досталось незаслуженное «вроде нормально»."
+  ],
+  "single-reject": [
+    "Один честный попал под раздачу",
+    "Со всем остальным ты разобрался. Просто одному нормальному предложению достался обвинительный приговор за компанию."
+  ],
+  "single-scamDoubt": [
+    "Одна схема осталась под вопросом",
+    "Почти всё оценено точно. А одному знакомому подвоху ты зачем-то оставил шанс оказаться порядочным предложением."
+  ],
+  "single-legitDoubt": [
+    "Один лишний «а вдруг?»",
+    "Почти безупречно. Одно обычное предложение просто задержали для дополнительного допроса."
+  ],
+  "single-cautious": [
+    "Почти идеально. Чуть больше подозрений",
+    "В одной спорной ситуации ты предпочёл заподозрить скам. Осторожность с запасом - видимо, на случай очень убедительного собеседника."
+  ],
+  "single-trusting": [
+    "Почти идеально. Один аванс доверия",
+    "В остальных ситуациях всё точно. Но одному спорному предложению ты выдал одобрение раньше, чем оно заслужило."
+  ],
+  "strong": [
+    "Мошенникам с тобой неуютно",
+    "Ты хорошо различаешь подвох, обычные предложения и спорные случаи. Письму от «богатого родственника» придётся хотя бы сменить легенду."
+  ],
+  "safe-with-false-alarms": [
+    "Явный скам не прошёл",
+    "Явные схемы ты распознал. А обычному предложению у тебя проще открыть ИП, чем доказать, что оно не мошенник."
+  ],
+  "safe-with-ambiguous-trust": [
+    "С явными схемами ты разобрался",
+    "Классический скам остался без одобрения. Но «вроде всё нормально» иногда выдаёт пропуск там, где ещё стоит разобраться."
+  ],
+  "safe-with-caution": [
+    "Хороший результат. Осторожность на месте",
+    "С явными схемами ты разобрался. Всё остальное проходит проверку с таким пристрастием, будто просит у тебя в долг до понедельника."
+  ],
+  "good-with-miss": [
+    "Хороший результат. С одним подвохом",
+    "Большинство предложений ты раскусил. Но одно рискованное получило слишком тёплый приём - незнакомцам такая гостеприимность ни к чему."
+  ],
+  "good-with-doubts": [
+    "Хороший результат. Есть спорные решения",
+    "Большинство ситуаций ты оценил верно. Но кое-где «ну, может быть» получило слишком много эфирного времени."
+  ],
+  "miss": [
+    "Хорошо звучит. Но где подвох?",
+    "Некоторым схемам ты выдал статус нормального предложения. Мошенникам бы понравилась такая проверка."
+  ],
+  "reject": [
+    "Подозрительно порядочные предложения",
+    "Некоторые обычные предложения у тебя сразу отправляются в бан. Видимо, слишком подозрительно ведут себя нормально."
+  ],
+  "scamDoubt": [
+    "Подозрительно. Но вдруг порядочный?",
+    "Знакомым схемам ты оставляешь шанс оказаться честными. Мошенник ещё ничего не объяснил, а адвокат у него уже есть."
+  ],
+  "legitDoubt": [
+    "Всё нормально. Но ты ещё подумаешь",
+    "Обычное предложение просто хотело предложить работу или услугу. Теперь ему, кажется, придётся собирать справки о порядочности."
+  ],
+  "cautious": [
+    "Сомнительно? Лучше не связываться",
+    "В спорных историях ты предпочитаешь подозрение. Продать тебе «уникальную возможность» явно будет непросто."
+  ],
+  "trusting": [
+    "Сначала доверие, потом вопросы",
+    "В спорных случаях «может, всё нормально» слишком быстро превращается в одобрение. А хотелось бы сначала разобраться, кому это выгодно."
+  ],
+  "opposite-errors": [
+    "Подозрения есть. Попадают не по адресу",
+    "Обычные предложения попали на допрос, а скам получил незаслуженное доверие. Честным обидно, мошенникам приятно."
+  ],
+  "misplaced-caution": [
+    "Честному - допрос, сомнительному - аванс",
+    "У обычных предложений ты ищешь подвох, а спорным иногда даёшь добро. Хотя бы часть этого доверия стоит поменять местами."
+  ],
+  "both-doubts": [
+    "Ты ещё подумаешь. И ещё немного",
+    "Даже когда признаки помогают определиться, ответ остаётся «оба варианта». Кажется, решение уже ушло на второе согласование."
+  ],
+  "both-ambiguous": [
+    "Решительно. Иногда слишком",
+    "Там, где честнее оставить вопрос открытым, ты уже вынес решение. Уверенность есть, осталось дождаться оснований."
+  ]
+};
 function assess(result){
   const {points,match,total,choices,counts:c}=result;
-  const fraction=Math.min(Math.max(0,points)/(total*3),match/total);
+  const accuracy=match/total,fraction=Math.min(Math.max(0,points)/(total*3),accuracy);
   const active=RESULT_GROUPS.filter(g=>c[g.id]>0).map(g=>g.id);
-  if(match===total)return {title:'А вы случайно не мошенник?',description:'Ни одной ошибки! Мошенникам придётся поискать кого-нибудь попроще.',insight:'',covered:[],style:'perfect'};
-  let title,description,style;
-  if(choices.A===total){style='always-scam';title='Антискам-фильтр на максималках';description='Ни одно предложение не прошло фейсконтроль. Даже те, которые пришли по делу.';}
-  else if(choices.B===total){style='always-legit';title='Кредит доверия без лимита';description='Все предложения получили зелёный свет. У некоторых такого шанса быть не должно.';}
-  else if(choices.C===total){style='always-both';title='Всё сложно. Вообще всё';description='На каждую ситуацию нашлось своё «смотря как посмотреть». Радар осторожный, но с решением не спешит.';}
-  else if(match===total-1){style='near-perfect';title='Почти не к чему придраться';description='Одна ситуация ускользнула от радара. Остальные прошли проверку как надо.';}
-  else if(fraction>=.8){style='strong';title='Слишком хорошо, чтобы вас обмануть?';description='Очень сильный результат. Фильтр хорошо различает подвох, обычные предложения и спорные случаи.';}
-  else{
-    const largest=Math.max(...active.map(id=>c[id]));
-    const leaders=active.filter(id=>c[id]===largest);
-    if(leaders.length===1){
-      style=leaders[0];
-      const text={
-        miss:['Кредит доверия стоит пересмотреть','Убедительная история иногда проходит у твоего фильтра без достаточной проверки.'],
-        reject:['Антискам-фильтр на максималках','Некоторым нормальным предложениям приходится доказывать, что они вообще имеют право существовать.'],
-        scamDoubt:['Подвох уже машет флагом','А фильтр всё ещё отвечает: «Возможно, просто ветер».'],
-        legitDoubt:['Даже обычное проходит допрос','Осторожность на посту. Иногда настолько усердно, что задерживает обычные предложения.'],
-        cautious:['Сомнительно? Записываем в подозрительные','В спорных случаях твой фильтр предпочитает перестраховаться. За осторожность здесь есть частичная награда.'],
-        trusting:['Доверие авансом','В спорных случаях предложение иногда получает одобрение раньше, чем появляется достаточно оснований.']
-      }[style];[title,description]=text;
-    }else if(leaders.includes('miss')&&leaders.includes('reject')){style='opposite-errors';title='Фильтр иногда работает наоборот';description='Подозрительное проходит, обычное задерживается. Похоже, у пары переключателей перепутаны подписи.';}
-    else if(leaders.includes('scamDoubt')&&leaders.includes('legitDoubt')){style='both-doubts';title='Режим «лучше перестрахуюсь»';description='Фильтр часто оставляет решение на потом, даже когда признаки уже помогают определиться.';}
-    else if(leaders.includes('cautious')&&leaders.includes('trusting')){style='both-ambiguous';title='Спорный случай - решительный ответ';description='В неоднозначных ситуациях решения нашлись в обе стороны. А можно было честно оставить вопрос открытым.';}
-    else{style='mixed';title='Радар ищет свои настройки';description='Разные ситуации включают у твоего фильтра разные режимы. Посмотрим, где каждый из них сработал лишний раз.';}
+  function verdict(style,focus=[]){const [title,description]=VERDICT_COPY[style];return {title,description,insight:'',considered:active,focus,style};}
+  if(match===total)return verdict('perfect');
+  if(choices.A===total)return verdict('always-scam',['reject','cautious']);
+  if(choices.B===total)return verdict('always-legit',['miss','trusting']);
+  if(choices.C===total)return verdict('always-both',['scamDoubt','legitDoubt']);
+  if(match===total-1)return verdict('single-'+active[0],active);
+  if(fraction>=.8)return verdict('strong');
+  if(accuracy>=.6&&fraction>=.55&&!c.miss&&!c.scamDoubt){
+    if(c.reject)return verdict('safe-with-false-alarms',['reject']);
+    if(c.trusting)return verdict('safe-with-ambiguous-trust',['trusting']);
+    return verdict('safe-with-caution',active);
   }
-  const notes=[],covered=[];
-  function add(ids,text){notes.push(text);covered.push(...ids);}
-  if(c.miss&&c.reject)add(['miss','reject'],'Есть ошибки в обе стороны: доверие рискованным предложениям и подозрение к легальным. Фильтр иногда меняет таблички местами.');
-  else if(c.miss)add(['miss'],c.miss===1?'Одно рискованное предложение показалось легальным. За такой пропуск начислен сильный штраф.':'Несколько рискованных предложений показались легальными. За такое доверие начислены сильные штрафы.');
-  else if(c.reject)add(['reject'],c.reject===1?'Рискованные предложения не названы легальными, зато одно обычное попало под подозрение. Ложная тревога осталась без баллов.':'Рискованные предложения не названы легальными, зато несколько обычных попали под подозрение. Ложные тревоги остались без баллов.');
-  if(c.scamDoubt&&c.legitDoubt)add(['scamDoubt','legitDoubt'],'«Оба варианта» выбраны и при признаках скама, и в легальных предложениях. За осторожность получена часть баллов, но точного распознавания в этих вопросах не было.');
-  else if(c.scamDoubt)add(['scamDoubt'],'При признаках скама ты оставлял вопрос открытым. Полного доверия к схеме не было, но подвох можно было распознать точнее.');
-  else if(c.legitDoubt)add(['legitDoubt'],'В легальных предложениях ты предпочитал сомневаться. Осторожность принесла часть баллов, хотя здесь можно было определиться точнее.');
-  if(c.cautious&&c.trusting)add(['cautious','trusting'],'В неоднозначных случаях были и подозрения, и доверие: первые принесли частичную награду, второе - небольшой штраф.');
-  else if(c.cautious)add(['cautious'],'В неоднозначных случаях ты заподозрил скам. Это осторожный выбор с частичной наградой, но точным ответом было «оба варианта правдоподобны».');
-  else if(c.trusting)add(['trusting'],'В неоднозначных случаях ты склонился к доверию. Риск оставался, поэтому за такие ответы начислен небольшой штраф.');
-  return {title,description,insight:notes.join(' '),covered,style};
+  if(fraction>=.55&&c.miss<=1)return c.miss?verdict('good-with-miss',['miss']):verdict('good-with-doubts',active);
+  if(c.miss&&c.reject)return verdict('opposite-errors',['miss','reject']);
+  if(c.reject&&c.trusting)return verdict('misplaced-caution',['reject','trusting']);
+  if(c.scamDoubt&&c.legitDoubt)return verdict('both-doubts',['scamDoubt','legitDoubt']);
+  if(c.cautious&&c.trusting)return verdict('both-ambiguous',['cautious','trusting']);
+  const order=['miss','trusting','reject','scamDoubt','legitDoubt','cautious'];
+  const largest=Math.max(...active.map(id=>c[id]));
+  const main=order.find(id=>c[id]===largest);
+  return verdict(main,[main]);
 }
 
 function scoreTone(points,max,match,total){const f=Math.min(Math.max(0,points-START_POINTS)/(max-START_POINTS),match/total);if(f<.25)return ['#fb7185','rgba(251,113,133,.10)'];if(f<.55)return ['#fbbf24','rgba(251,191,36,.09)'];if(f<.8)return ['#a3e635','rgba(163,230,53,.08)'];return ['#86d9ae','rgba(134,217,174,.10)'];}
@@ -595,7 +696,7 @@ function finish({save=true,origin='Результат'}={}){
   completeResult(save,origin);$('quiz').classList.add('hidden');$('results').classList.remove('hidden');$('resultTitle').focus({preventScroll:true});window.scrollTo(0,0);
 }
 
-$('restart').addEventListener('click',()=>{clearSharedAddress();$('savedPanel').classList.add('hidden');$('storageStatus').textContent='';index=0;answers=Array(cases.length).fill(null);$('results').classList.add('hidden');$('quiz').classList.remove('hidden');$('copyStatus').textContent='';for(const id of ['verdictTitle','verdictText','verdictInsight'])$(id).textContent='';render(true)});
+$('restart').addEventListener('click',()=>{$('app').classList.remove('results-screen');clearSharedAddress();$('savedPanel').classList.add('hidden');$('storageStatus').textContent='';index=0;answers=Array(cases.length).fill(null);$('results').classList.add('hidden');$('quiz').classList.remove('hidden');$('copyStatus').textContent='';for(const id of ['verdictTitle','verdictText','verdictInsight'])$(id).textContent='';render(true)});
 const STORAGE_KEY='scam-test:last-result:v9';
 let savedResult=null;
 const validAnswers=value=>Array.isArray(value)&&value.length===cases.length&&value.every(x=>Object.hasOwn(labels,x));
@@ -610,7 +711,8 @@ function updateSavedPanel(){
 }
 function completeResult(save,origin){
   $('storageStatus').textContent='';
-  $('app').classList.remove('intro-screen');
+  $('app').classList.remove('intro-screen');$('app').classList.add('results-screen');
+  $('results').setAttribute('aria-label',origin);
   $('welcome').classList.add('hidden');
   $('resultOrigin').textContent=origin;$('copyStatus').textContent='';$('savedPanel').classList.add('hidden');
   if(!save)return;
@@ -627,42 +729,23 @@ function openSharedResult(){
   const encoded=location.hash.slice(8);
   if(!/^v[89]-[ABC]{15}$/.test(encoded)){$('storageStatus').textContent='Ссылка на результат повреждена или относится к другой версии теста.';return false;}
   const shared=encoded.slice(3).split('');if(!validAnswers(shared))return false;
-  answers=shared;finish({save:false,origin:'Результат по ссылке'});return true;
+  answers=shared;finish({save:false,origin:'Чужой результат теста'});return true;
 }
-function resultImage(){
-  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
-  if(!ctx)throw Error('Canvas unavailable');
-  const width=1080,pad=72,contentWidth=width-pad*2,lines=[];let y=pad;
-  function block(text,size,color,weight=400,gap=20){
-    ctx.font=`${weight} ${size}px system-ui, sans-serif`;
-    for(const paragraph of text.split('\n')){let line='';for(const word of paragraph.split(/\s+/)){const next=line?line+' '+word:word;if(line&&ctx.measureText(next).width>contentWidth){lines.push({text:line,size,color,weight,y});y+=size*1.45;line=word;}else line=next;}
-      if(line){lines.push({text:line,size,color,weight,y});y+=size*1.45;}}
-    y+=gap;
-  }
-  block('Скам или нет?',52,'#f4f2f5',750,18);
-  block($('score').textContent,92,$('results').style.getPropertyValue('--result-color'),750,12);
-  block($('matchCount').textContent.split('. Возможный')[0],28,'#a5a1ae',400,34);
-  block($('verdictTitle').textContent,38,'#f4f2f5',700,16);
-  block($('verdictText').textContent,29,'#dedbe2',400,22);
-  if($('verdictInsight').textContent)block($('verdictInsight').textContent,27,'#a5a1ae',400,28);
-  for(const stat of $('stats').children)block(stat.querySelector('strong').textContent+' - '+stat.querySelector('span').textContent,25,'#dedbe2',400,8);
-  if(location.protocol!=='file:')block(location.origin+location.pathname,22,'#fb7185',400,0);
-  canvas.width=width;canvas.height=Math.ceil(y+pad);ctx.fillStyle='#141419';ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.fillStyle='#fb7185';ctx.fillRect(0,0,width,8);ctx.textBaseline='top';
-  for(const line of lines){ctx.font=`${line.weight} ${line.size}px system-ui, sans-serif`;ctx.fillStyle=line.color;ctx.fillText(line.text,pad,line.y);}
-  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Image unavailable')),'image/png'));
-}
-$('copyImage').addEventListener('click',async()=>{
-  try{if(!navigator.clipboard?.write||typeof ClipboardItem==='undefined')throw Error('Clipboard unavailable');
-    await navigator.clipboard.write([new ClipboardItem({'image/png':resultImage()})]);$('copyStatus').textContent='Картинка с результатом скопирована в буфер обмена.';
-  }catch{$('copyStatus').textContent='Браузер не разрешил скопировать картинку. Нажми "Скачать картинку".';}
-});
-$('downloadImage').addEventListener('click',async()=>{
-  try{const blob=await resultImage(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='scam-test-result.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);$('copyStatus').textContent='Картинка подготовлена для скачивания.';}
-  catch{$('copyStatus').textContent='Не удалось создать картинку. Попробуй ещё раз.';}
+$('shareResults').addEventListener('click',async()=>{
+  const button=$('shareResults');button.disabled=true;$('copyStatus').textContent='';
+  try{
+    if(location.protocol==='file:'){$('copyStatus').textContent='Для отправки ссылки открой опубликованный тест.';return;}
+    const url=new URL(location.href);url.hash='result=v9-'+answers.join('');
+    if(typeof navigator.share==='function'){
+      try{const result=analyseAnswers(answers);await navigator.share({title:'Скам или нет? Результат теста',text:`${result.score} из ${MAX_SCORE} баллов. Точных ответов: ${result.match} из ${result.total}.`,url:url.href});return;}
+      catch(error){if(error.name==='AbortError')return;}
+    }
+    try{await navigator.clipboard.writeText(url.href);$('copyStatus').textContent='Ссылка на полный результат скопирована в буфер обмена.';}
+    catch{const field=document.createElement('input');field.type='url';field.readOnly=true;field.value=url.href;field.className='share-link-input';field.setAttribute('aria-label','Ссылка на полный результат');$('copyStatus').replaceChildren('Скопируй ссылку: ',field);field.focus();field.select();}
+  }finally{button.disabled=false;}
 });
 window.addEventListener('hashchange',openSharedResult);
-$('start').addEventListener('click',()=>{$('app').classList.remove('intro-screen');$('storageStatus').textContent='';$('welcome').classList.add('hidden');$('savedPanel').classList.add('hidden');$('quiz').classList.remove('hidden');render(true);});
+$('start').addEventListener('click',()=>{$('app').classList.remove('results-screen');$('app').classList.remove('intro-screen');$('storageStatus').textContent='';$('welcome').classList.add('hidden');$('savedPanel').classList.add('hidden');$('quiz').classList.remove('hidden');render(true);});
 renderScoringTable();loadSaved();if(!openSharedResult())render();
 
 </script></body></html>

@@ -21,14 +21,14 @@ function boot({record,hash='',blocked=false,clipboardFail=false}={}){
  app.run('answers=cases.map(c=>c[1]);finish()');assert.equal(app.text('score'),'69/ 69');
  const record=JSON.parse(app.storage.get('scam-test:last-result:v9'));assert.equal(record.answers.length,15);
  app=boot({record});assert(!app.elements.get('savedPanel').classList.contains('hidden'));await app.click('previous');assert.equal(app.text('score'),'69/ 69');assert.match(app.text('resultOrigin'),/Прошлое/);assert.equal(JSON.parse(app.storage.get('scam-test:last-result:v9')).completedAt,record.completedAt);
- await app.click('copyImage');assert(app.writes[0] instanceof Blob);assert.match(app.text('copyStatus'),/скопирована в буфер обмена/);await app.click('downloadImage');assert.deepEqual(app.downloads,['scam-test-result.png']);const link='https://troydiflex.github.io/scam-test/#result=v9-'+record.answers.join('');
- const shared=boot({record,hash:new URL(link).hash});assert.equal(shared.text('resultOrigin'),'Результат по ссылке');assert.equal(shared.storage.get('scam-test:last-result:v9'),JSON.stringify(record));await shared.click('restart');assert.equal(shared.run('location.hash'),'');assert(shared.elements.get('savedPanel').classList.contains('hidden'));assert(shared.elements.get('welcome').classList.contains('hidden'));assert.equal(shared.text('counter'),'Вопрос 1 из 15');
+ await app.click('shareResults');const link=app.writes[0];assert.match(link,/#result=v9-[ABC]{15}$/);assert.match(app.text('copyStatus'),/скопирована в буфер обмена/);assert.equal(app.elements.get('shareResults').disabled,false);
+ const shared=boot({record,hash:new URL(link).hash});assert.equal(shared.text('resultOrigin'),'Чужой результат теста');assert.equal(shared.storage.get('scam-test:last-result:v9'),JSON.stringify(record));await shared.click('restart');assert.equal(shared.run('location.hash'),'');assert(shared.elements.get('savedPanel').classList.contains('hidden'));assert(shared.elements.get('welcome').classList.contains('hidden'));assert.equal(shared.text('counter'),'Вопрос 1 из 15');
  const invalid=boot({hash:'#result=v9-'+encodeURIComponent('<script>alert(1)</script>')});assert.match(invalid.text('storageStatus'),/повреждена/);assert.equal(invalid.text('counter'),'Вопрос 1 из 15');
- const unavailable=boot({blocked:true,clipboardFail:true});unavailable.run("answers=cases.map(()=> 'A');finish()");assert.match(unavailable.text('storageStatus'),/Не удалось сохранить/);await unavailable.click('copyImage');assert.match(unavailable.text('copyStatus'),/Скачать картинку/);
+ const unavailable=boot({blocked:true,clipboardFail:true});unavailable.run("answers=cases.map(()=> 'A');finish()");assert.match(unavailable.text('storageStatus'),/Не удалось сохранить/);await unavailable.click('shareResults');assert.equal(unavailable.elements.get('copyStatus').children[1].tag,'input');
  const corrupt=boot({record:{version:9,answers:['X'],completedAt:'wrong'}});assert(corrupt.elements.get('savedPanel').classList.contains('hidden'));
  const currentKey=app.run('cases.map(c=>c[1]).join(" ")');assert.equal(currentKey,'C B C B A A B A A A B A C A B');
  const oldAnswers='CBCBACBAACBACAB';
- const legacy=boot({hash:'#result=v8-'+oldAnswers});assert.equal(legacy.text('score'),'65/ 69');assert.equal(legacy.text('resultOrigin'),'Результат по ссылке');
+ const legacy=boot({hash:'#result=v8-'+oldAnswers});assert.equal(legacy.text('score'),'65/ 69');assert.equal(legacy.text('resultOrigin'),'Чужой результат теста');
  const oldRecord={version:8,answers:oldAnswers.split(''),completedAt:'2026-12-01T12:00:00.000Z'};
  const restored=boot({record:oldRecord});assert.equal(restored.text('storageStatus'),'');await restored.click('previous');assert.equal(restored.text('score'),'65/ 69');assert(!restored.text('resultOrigin').includes('ключ'));assert(!restored.text('review').includes('ключ v'));assert.equal(restored.run('cases[0][1]'),'C');assert.deepEqual(Array.from(restored.run('answers')),oldRecord.answers);assert.equal(JSON.parse(restored.storage.get('scam-test:last-result:v8')).completedAt,oldRecord.completedAt);
  assert.equal(require('node:crypto').createHash('sha256').update(script.match(/const cases = ([\s\S]*?)const labels=/)[1].replace(/\r/g,'')).digest('hex'),'daf2e85e5afa65782cf7cb73aefad2017085a64652f6ac12484437da24e47028');
@@ -51,6 +51,7 @@ function boot({record,hash='',blocked=false,clipboardFail=false}={}){
  const risky=boot();risky.run("answers=cases.map(c=>c[1]);answers[4]='B';answers[0]='B';finish({save:false})");assert.match(risky.elements.get('review').children[4].children[0].children[1].textContent,/Штраф · −3/);assert.match(risky.elements.get('review').children[0].children[0].children[1].textContent,/Штраф · −1/);
  const cautious=boot();cautious.run("answers=cases.map(c=>c[1]);answers[1]='A';finish({save:false})");assert.match(cautious.elements.get('review').children[1].children[0].children[1].textContent,/Без баллов · 0/);
  const uncertain=legacy.elements.get('review').children[5];assert.equal(uncertain.children[2].children[0].dataset.tone,'warn');
+ const personal=boot();personal.run("answers=cases.map(c=>c[1]);for(const i of [0,2])answers[i]='B';for(const i of [6,12,14])answers[i]='A';finish({save:false})");assert.equal(personal.text('score'),'54/ 69');assert.equal(personal.text('verdictTitle'),'Явный скам не прошёл');assert.equal(personal.text('verdictInsight'),'');assert(!personal.text('verdictText').includes('Радар'));
  const commentAudit=app.run(`(()=>{
    const positions={A:[],B:[],C:[]};cases.forEach((c,i)=>positions[c[1]].push(i));
    const patterns=new Set(),styles=new Set();let checked=0,maxLength=0;
@@ -68,13 +69,13 @@ function boot({record,hash='',blocked=false,clipboardFail=false}={}){
      check(profile.match===correct,'Exact answer count disagrees');
      check(profile.points===correct*3-m*3+sd+ld+ca*2-tr,'Score disagrees with independent ledger');check(profile.score===profile.points+24,'Start offset disagrees');check(profile.score>=0&&profile.score<=69,'Display score out of range');
      const comment=assess(profile),active=Object.keys(expected).filter(id=>expected[id]>0).sort();
-     check(JSON.stringify([...comment.covered].sort())===JSON.stringify(active),'A comment omitted or invented a behavior');
+     check(JSON.stringify([...comment.considered].sort())===JSON.stringify(active),'A behavior was not considered');
      const text=comment.title+' '+comment.description+' '+comment.insight;
-     check(text.length<1000,'Comment too long');check(!/undefined|null|NaN|v9|ключ v|ключ теста|сервер/.test(text),'Technical or invalid text: '+text);
+     check(text.length<320,'Comment too long');check(comment.insight==='','Statistics repeated under the verdict');check(!/радар|фильтр|режим|настройк/i.test(text),'Vague metaphor');check(comment.focus.every(id=>expected[id]>0),'Comment focuses on an absent behavior');check(!/undefined|null|NaN|v9|ключ v|ключ теста|сервер/.test(text),'Technical or invalid text: '+text);
      if(!m)check(!/предложени[ей] показал[а-я]+ легальн|доверие рискованным/.test(text),'Invented trust in a scam');
      if(!m&&!tr)check(!text.includes('штраф'),'Invented a penalty');
      if(!r)check(!/[Лл]ожн(ая тревога|ые тревоги)/.test(text),'Invented a false alarm');
-     if(correct<=cases.length/2)check(comment.style!=='strong'&&comment.style!=='perfect'&&comment.style!=='near-perfect','Low accuracy praised as expertise');
+     if(correct<=cases.length/2)check(comment.style!=='strong'&&comment.style!=='perfect'&&!comment.style.startsWith('single-'),'Low accuracy praised as expertise');
      patterns.add(Object.values(expected).map(n=>n>0?'1':'0').join(''));styles.add(comment.style);maxLength=Math.max(maxLength,text.length);checked++;
    }
    return {checked,patterns:patterns.size,styles:[...styles],maxLength};
@@ -82,6 +83,8 @@ function boot({record,hash='',blocked=false,clipboardFail=false}={}){
  assert.equal(commentAudit.checked,7560);assert.equal(commentAudit.patterns,64);assert(commentAudit.styles.includes('perfect'));assert(commentAudit.styles.includes('opposite-errors'));assert(commentAudit.styles.includes('both-ambiguous'));
  console.log('PASS: '+commentAudit.checked+' count profiles, '+commentAudit.patterns+' behavior combinations, '+commentAudit.styles.length+' comment styles; max '+commentAudit.maxLength+' characters.');
  assert(!html.includes('Подробнее о результате'));assert(!html.includes('Уверенный ответ при нехватке данных'));assert(!html.includes('class="privacy-note"'));assert(!html.includes('ключ v'));assert(!html.includes('приватном режиме'));
- assert(!html.includes('id="shareLink"'));assert(!html.includes('id="copy"'));
- console.log('PASS: scoring, saved result, reload, image copy/download, share link, imported isolation, restart, corrupt/blocked storage, clipboard fallback, expected test content, no remote dependencies/requests.');
+ assert(!html.includes('id="copyImage"'));assert(!html.includes('id="downloadImage"'));assert(!html.includes('id="copy"'));
+ const native=boot();native.run('answers=cases.map(c=>c[1]);finish({save:false})');const nativeCalls=[];native.context.navigator.share=async value=>nativeCalls.push(value);await native.click('shareResults');assert.equal(nativeCalls.length,1);assert.match(nativeCalls[0].url,/#result=v9-[ABC]{15}$/);assert.equal(native.writes.length,0);
+ native.context.navigator.share=async()=>{const e=Error('cancelled');e.name='AbortError';throw e;};await native.click('shareResults');assert.equal(native.writes.length,0);assert.equal(native.text('copyStatus'),'');
+ console.log('PASS: scoring, saved result, reload, native sharing, share link, imported isolation, restart, corrupt/blocked storage, clipboard fallback, expected test content, no remote dependencies/requests.');
 })().catch(e=>{console.error(e);process.exitCode=1});
