@@ -78,7 +78,6 @@ header>.muted{font-size:14px;margin-bottom:0}
 input{width:16px;height:16px}
 button{font-size:14px;padding:9px 16px;min-height:44px}
 #storageStatus:empty{display:none}
-#storageNotice{margin:12px 0 0;font-size:12px;line-height:1.45}
 @media(max-width:480px){
   main{padding:14px 12px 24px}
   header{margin-bottom:12px}
@@ -91,15 +90,15 @@ button{font-size:14px;padding:9px 16px;min-height:44px}
 </style>
 </head>
 <body><main>
-<header><p class="eyebrow">Практический тест · 15 ситуаций</p><h1>Скам или нет?</h1><p class="muted">Проверь, насколько хорошо ты распознаёшь мошеннические схемы и отличаешь их от реальных предложений.</p></header>
-<div id="savedPanel" class="card hidden" style="margin-bottom:20px"><p id="savedDate" class="small muted"></p><button id="previous">Показать прошлый результат</button></div>
+<header><p class="eyebrow">Практический тест · 15 ситуаций</p><h1>Скам или нет?</h1></header>
+<section class="card" id="welcome" aria-label="Начало теста"><p class="muted">Проверь, насколько хорошо ты распознаёшь мошеннические схемы и отличаешь их от реальных предложений.</p><button class="primary" id="start">Начать тест</button></section>
+<div id="savedPanel" class="card hidden" style="margin:12px 0"><p id="savedDate" class="small muted"></p><button id="previous">Показать прошлый результат</button></div>
 <p id="storageStatus" class="small muted" role="status"></p>
-<section class="card" id="quiz" aria-label="Тест">
+<section class="card hidden" id="quiz" aria-label="Тест">
 <div class="top"><span id="counter"></span><span id="answered"></span></div><div class="track" role="progressbar" aria-label="Отвечено" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" id="progress"><div class="bar" id="bar"></div></div>
 <h2 id="question" tabindex="-1"></h2><div class="options" id="options" role="radiogroup" aria-labelledby="question"></div>
 <div class="nav"><button id="back">Назад</button><button class="primary" id="next" disabled>Далее</button></div>
 </section>
-<p id="storageNotice" class="small muted">Последний завершённый результат сохраняется только в этом браузере. В приватном режиме или после очистки данных он может исчезнуть.</p>
 <section class="card hidden" id="results" aria-label="Результаты"><p class="eyebrow" id="resultOrigin">Результат</p><h2 id="resultTitle" tabindex="-1">Набранные баллы</h2><div class="result-overview"><div class="score" id="score"></div><div class="result-meter" id="resultMeter" role="meter" aria-label="Баллы относительно максимума" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><span id="resultFill"></span></div><p class="muted" id="matchCount"></p></div><div class="verdict" aria-label="Комментарий к результату"><h3 id="verdictTitle"></h3><p id="verdictText"></p><p class="insight" id="verdictInsight"></p></div><div class="scoring"><h3>Как начислялись баллы</h3><div class="scoring-row"><span>Правильный ответ, включая обоснованную неопределённость</span><strong class="good">+2</strong></div><div class="scoring-row"><span>Неправильная оценка</span><strong class="bad">−1</strong></div><div class="scoring-row"><span>Неоправданный выбор «Оба варианта правдоподобны»</span><strong>0</strong></div></div><p class="muted">Это учебная оценка по признакам риска. Точные вероятности для этих сценариев неизвестны. Приведённые примеры подтверждают существование схем или бизнес-моделей, но не их статистическую частоту. Ключ отражает наиболее обоснованную оценку по условию, а не установленную подлинность конкретного предложения.</p><div class="stats" id="stats"></div><div class="nav" style="margin-bottom:24px"><button id="copyImage">Скопировать картинку</button><button id="downloadImage">Скачать картинку</button><button id="shareLink">Скопировать ссылку</button><button id="copy">Скопировать текст</button><button id="restart">Пройти заново</button></div><p id="copyStatus" class="small muted" role="status"></p><p class="small muted">В ссылке будут ответы: получатель увидит баллы, комментарий и разбор. Они находятся после # и не передаются серверу сайта.</p><h2>Разбор ответов</h2><div id="review"></div></section>
 <noscript>Для прохождения теста необходимо включить JavaScript в браузере.</noscript>
 </main>
@@ -479,6 +478,7 @@ function updateSavedPanel(){
   if(savedResult)$('savedDate').textContent='Последнее прохождение: '+new Date(savedResult.completedAt).toLocaleString('ru-RU');
 }
 function completeResult(save,origin){
+  $('welcome').classList.add('hidden');
   $('resultOrigin').textContent=origin;$('copyStatus').textContent='';$('savedPanel').classList.add('hidden');
   if(!save)return;
   const record={version:8,answers:[...answers],completedAt:new Date().toISOString()};
@@ -536,6 +536,7 @@ $('downloadImage').addEventListener('click',async()=>{
   catch{$('copyStatus').textContent='Не удалось создать картинку. Можно скопировать текст результата.';}
 });
 window.addEventListener('hashchange',openSharedResult);
+$('start').addEventListener('click',()=>{$('welcome').classList.add('hidden');$('savedPanel').classList.add('hidden');$('quiz').classList.remove('hidden');render(true);});
 loadSaved();if(!openSharedResult())render();
 
 </script></body></html>
