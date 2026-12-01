@@ -87,11 +87,30 @@ button{font-size:14px;padding:9px 16px;min-height:44px}
   #question{font-size:16px;line-height:1.4;letter-spacing:-.15px}
   .options{margin:14px 0}
 }
+/* The introduction is centered independently of the compact question layout. */
+main.intro-screen{min-height:100vh;min-height:100svh;max-width:600px;width:100%;padding:32px 20px;display:flex;flex-direction:column;justify-content:center}
+.intro-screen header{text-align:center;margin-bottom:22px}
+.intro-screen h1{font-size:clamp(32px,6vw,42px);margin-bottom:0}
+#welcome{text-align:center;padding:28px}
+#welcome .welcome-description{max-width:44ch;margin:0 auto 24px;font-size:16px;line-height:1.6;color:#dedbe2}
+#start{display:block;min-width:200px;min-height:50px;margin:0 auto;padding:12px 28px;font-size:16px}
+#welcome .privacy-note{max-width:48ch;margin:20px auto 0;font-size:11px;line-height:1.5;color:#918b98}
+.intro-screen #savedPanel{text-align:center;padding:14px 20px}
+.intro-screen #savedDate{margin-bottom:8px}
+@media(max-width:480px){
+  main.intro-screen{padding:24px 16px}
+  .intro-screen header{margin-bottom:18px}
+  #welcome{padding:22px 20px}
+  #welcome .welcome-description{font-size:15px;margin-bottom:22px}
+  #start{width:100%;min-width:0;min-height:50px}
+  #welcome .privacy-note{margin-top:16px}
+  .intro-screen #previous{width:100%}
+}
 </style>
 </head>
-<body><main>
+<body><main id="app" class="intro-screen">
 <header><p class="eyebrow">Практический тест · 15 ситуаций</p><h1>Скам или нет?</h1></header>
-<section class="card" id="welcome" aria-label="Начало теста"><p class="muted">Проверь, насколько хорошо ты распознаёшь мошеннические схемы и отличаешь их от реальных предложений.</p><p class="small muted">Ответы и результаты не отправляются на сервер и сохраняются только в этом браузере. В приватном режиме или после очистки данных они могут исчезнуть.</p><button class="primary" id="start">Начать тест</button></section>
+<section class="card" id="welcome" aria-label="Начало теста"><p class="welcome-description">Проверь, насколько хорошо ты распознаёшь мошеннические схемы и отличаешь их от реальных предложений.</p><button class="primary" id="start">Начать тест</button><p class="privacy-note">Ответы и результаты никуда не отправляются и сохраняются только в этом браузере. В приватном режиме или после очистки данных они могут исчезнуть.</p></section>
 <div id="savedPanel" class="card hidden" style="margin:12px 0"><p id="savedDate" class="small muted"></p><button id="previous">Показать прошлый результат</button></div>
 <p id="storageStatus" class="small muted" role="status"></p>
 <section class="card hidden" id="quiz" aria-label="Тест">
@@ -478,6 +497,7 @@ function updateSavedPanel(){
   if(savedResult)$('savedDate').textContent='Последнее прохождение: '+new Date(savedResult.completedAt).toLocaleString('ru-RU');
 }
 function completeResult(save,origin){
+  $('app').classList.remove('intro-screen');
   $('welcome').classList.add('hidden');
   $('resultOrigin').textContent=origin;$('copyStatus').textContent='';$('savedPanel').classList.add('hidden');
   if(!save)return;
@@ -536,7 +556,7 @@ $('downloadImage').addEventListener('click',async()=>{
   catch{$('copyStatus').textContent='Не удалось создать картинку. Можно скопировать текст результата.';}
 });
 window.addEventListener('hashchange',openSharedResult);
-$('start').addEventListener('click',()=>{$('storageStatus').textContent='';$('welcome').classList.add('hidden');$('savedPanel').classList.add('hidden');$('quiz').classList.remove('hidden');render(true);});
+$('start').addEventListener('click',()=>{$('app').classList.remove('intro-screen');$('storageStatus').textContent='';$('welcome').classList.add('hidden');$('savedPanel').classList.add('hidden');$('quiz').classList.remove('hidden');render(true);});
 loadSaved();if(!openSharedResult())render();
 
 </script></body></html>
